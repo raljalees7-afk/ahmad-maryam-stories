@@ -67,14 +67,6 @@
   window.__pageReady=function(){ hideLoader(); correct(); };
 })();
 </script>
-<script>
-/* ===== إعدادات الموقع / Site settings =====
-   goatcounterCode: رمز GoatCounter المجاني (بلا كوكيز) — يُملأ لاحقًا عند إنشاء الحساب، مثال: "ahmad-maryam".
-   feedbackEmail:   بريد استقبال الاقتراحات والشكاوى عبر FormSubmit المجاني — يُملأ لاحقًا،
-                    وعندها تُرسل رسائل الزوار إليه مباشرة من النموذج.
-   اتركهما فارغين حتى يتوفرا؛ الموقع يعمل بدونهما (عدّاد زيارات + نسخ الرسالة). */
-window.AM_SITE_CONFIG = { goatcounterCode: "", feedbackEmail: "" };
-</script>
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
 <title>قصص أحمد ومريم | قصص قبل النوم للأطفال بالعربية والإنجليزية والفرنسية والتركية والهندية والصينية والكورية</title>
@@ -484,7 +476,7 @@ window.AM_SITE_CONFIG = { goatcounterCode: "", feedbackEmail: "" };
   .big-shape svg{width:128px;height:128px}
   .color-with-btn{border:0;background:var(--pink);color:#fff;border-radius:999px;padding:13px 26px;font-weight:800;font-size:1.02rem}
 
-  /* listening: story player, speak feedback, toast */
+  /* listening: story player, speak state, toast */
   .card-actions{display:flex;gap:9px;margin-top:6px}
   .card-actions .read-btn{flex:1.25;margin-top:0}
   .listen-btn{flex:1;border-radius:14px;border:2px solid var(--pink);background:var(--pink-soft);color:var(--ink);font-weight:800;font-size:1rem;padding:12px 10px}
@@ -693,44 +685,15 @@ window.AM_SITE_CONFIG = { goatcounterCode: "", feedbackEmail: "" };
     .ws-item{min-height:56px}
   }
 
-  /* suggestions & complaints + visit counter */
-  .fb-hero-card{display:flex;align-items:center;gap:14px;margin:0 0 18px;background:var(--surface);border:2px solid var(--pink);border-radius:22px;padding:12px 16px;text-decoration:none;color:var(--ink);box-shadow:var(--shadow);min-height:72px}
-  .fb-hero-card:active{transform:scale(.985)}
-  .fb-hero-card .whc-ic{flex:none;width:46px;height:46px;border-radius:16px;background:var(--pink);color:#fff;display:grid;place-items:center}
-  .fb-hero-card .whc-txt{flex:1;min-width:0}
-  .fb-hero-card .whc-title{display:block;font-family:"Baloo Bhaijaan 2","Rubik",sans-serif;font-weight:800;font-size:1.25rem;line-height:1.3;color:var(--ink)}
-  .fb-hero-card .whc-sub{display:block;color:var(--muted);font-weight:700;font-size:.93rem;line-height:1.5}
-  .fb-hero-card .whc-go{flex:none;width:38px;height:38px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font-size:1.35rem;font-weight:800}
-  .fb-card{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:22px;box-shadow:var(--shadow);max-width:760px}
-  .fb-field{margin:0 0 18px}
-  .fb-label{display:block;font-weight:800;font-size:1.05rem;margin:0 0 8px;color:var(--ink)}
-  .fb-card input[type=text],.fb-card textarea{width:100%;padding:14px 16px;border-radius:16px;border:2px solid var(--line);background:var(--surface2);color:var(--ink);font-family:inherit;font-size:1.05rem;font-weight:600;line-height:1.7}
-  .fb-card input[type=text]{min-height:56px}
-  .fb-card textarea{min-height:140px;resize:vertical}
-  .fb-card input[type=text]:focus,.fb-card textarea:focus{outline:3px solid var(--mint);border-color:var(--teal)}
-  .fb-types{display:flex;gap:10px;flex-wrap:wrap}
-  .fb-type{flex:1 1 104px;min-height:56px;border-radius:16px;border:2px solid var(--line);background:var(--surface2);color:var(--ink);font-weight:800;font-size:1.05rem;padding:10px 14px}
-  .fb-type[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
-  .fb-type:focus-visible,.fb-actions .btn:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
-  .fb-honey{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;opacity:0;pointer-events:none}
-  .fb-warn{background:var(--sun-soft);border-radius:16px;padding:12px 16px;margin:0 0 18px;font-weight:700;line-height:1.7}
-  .fb-actions{display:flex;gap:12px;flex-wrap:wrap}
-  .fb-actions .btn{flex:1 1 210px;min-height:58px;justify-content:center;font-size:1.1rem}
-  .fb-actions .btn[disabled]{opacity:.55;cursor:wait}
-  .fb-status{border-radius:16px;padding:14px 18px;margin:18px 0 0;font-weight:800;line-height:1.75}
-  .fb-status.ok{background:var(--mint);color:var(--teal-deep)}
-  .fb-status.info{background:var(--sky-soft);color:var(--ink)}
-  .fb-status.err{background:var(--pink-soft);color:var(--ink)}
-  .fb-privacy,.privacy-note{color:var(--muted);font-size:.85rem;font-weight:600;line-height:1.7}
-  .fb-privacy{margin:16px 0 0}
+  /* visitor + country counter (footer only, never printed) */
   .visit-bar{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;margin:16px auto 0;font-size:.88rem;font-weight:800;color:var(--muted)}
-  .visit-bar[hidden]{display:none}
-  .visit-badge{display:inline-flex;pointer-events:none}
-  .visit-badge img{height:20px;width:auto;display:block;pointer-events:none}
-  .privacy-note{margin:6px auto 0;max-width:38em;text-align:center}
-  @media (max-width:560px){.fb-card{padding:18px 16px}.fb-actions .btn{flex-basis:100%}}
-  @media print{#feedback,.visit-bar,.privacy-note,.fb-hero-card{display:none!important}}
-  @media (prefers-reduced-motion:reduce){.page-loader .pl-spin{animation:none}.ws-hero-card:active,.fb-hero-card:active{transform:none}}
+  .country-counter{margin:8px auto 0;text-align:center}
+  .country-counter[hidden]{display:none}
+  .country-counter a{display:inline-block;line-height:0;border-radius:10px}
+  .country-counter img{width:220px;max-width:100%;height:auto;display:block}
+  .privacy-note{color:var(--muted);font-size:.85rem;font-weight:600;line-height:1.7;margin:6px auto 0;max-width:38em;text-align:center}
+  @media print{.visit-bar,.country-counter,.privacy-note{display:none!important}}
+  @media (prefers-reduced-motion:reduce){.page-loader .pl-spin{animation:none}.ws-hero-card:active{transform:none}}
 </style>
 </head>
 <body>
@@ -753,7 +716,6 @@ window.AM_SITE_CONFIG = { goatcounterCode: "", feedbackEmail: "" };
       <a href="#heroes" data-i18n="navHeroes">أبطالنا</a>
       <a href="#about" data-i18n="navAbout">عن القصص</a>
       <a href="#parents" data-i18n="navParents">للأهل</a>
-      <a href="#feedback" data-fb="nav">الاقتراحات والشكاوى</a>
     </nav>
     <label class="lang-picker">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
@@ -773,11 +735,6 @@ window.AM_SITE_CONFIG = { goatcounterCode: "", feedbackEmail: "" };
         <a class="ws-hero-card" href="#worksheets">
           <span class="whc-ic" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h4"/></svg></span>
           <span class="whc-txt"><span class="whc-title" data-i18n="navWorksheets">أوراق العمل</span><span class="whc-sub" data-i18n="wsCardSub">927 ورقة للطباعة بسبع لغات — اضغط واختر العمر والقسم</span></span>
-          <span class="whc-go" aria-hidden="true">↓</span>
-        </a>
-        <a class="fb-hero-card" href="#feedback">
-          <span class="whc-ic" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span>
-          <span class="whc-txt"><span class="whc-title" data-fb="nav">الاقتراحات والشكاوى</span><span class="whc-sub" data-fb="cardSub">اقتراح جميل أو مشكلة؟ أخبرنا هنا — اضغط واكتب رسالتك</span></span>
           <span class="whc-go" aria-hidden="true">↓</span>
         </a>
         <p class="lead" data-i18n="lead"></p>
@@ -1004,42 +961,6 @@ window.AM_SITE_CONFIG = { goatcounterCode: "", feedbackEmail: "" };
     </div>
   </section>
 
-  <section id="feedback">
-    <div class="wrap">
-      <div class="sec-head">
-        <h2 data-fb="h">الاقتراحات والشكاوى</h2>
-        <p data-fb="p">رأيكم يهمنا! أخبرونا باقتراح جميل، أو مشكلة واجهتكم، أو ملاحظة صغيرة، وسنقرأ كل رسالة ونصلح ما نستطيع بإذن الله.</p>
-      </div>
-      <div class="fb-card">
-        <form id="fbForm" novalidate>
-          <div class="fb-field">
-            <label class="fb-label" for="fbName" data-fb="nameLabel">الاسم (اختياري)</label>
-            <input id="fbName" name="name" type="text" maxlength="60" autocomplete="off" data-fb-ph="namePh" placeholder="مثال: أم أحمد" />
-          </div>
-          <div class="fb-field">
-            <span class="fb-label" data-fb="typeLabel">نوع الرسالة</span>
-            <div class="fb-types" role="group" data-fb-aria="typeLabel" aria-label="نوع الرسالة">
-              <button type="button" class="fb-type" data-fb-type="suggestion" data-fb="suggestion" aria-pressed="true">اقتراح</button>
-              <button type="button" class="fb-type" data-fb-type="complaint" data-fb="complaint" aria-pressed="false">شكوى</button>
-              <button type="button" class="fb-type" data-fb-type="note" data-fb="note" aria-pressed="false">ملاحظة</button>
-            </div>
-          </div>
-          <div class="fb-field">
-            <label class="fb-label" for="fbMsg" data-fb="msgLabel">رسالتك</label>
-            <textarea id="fbMsg" name="message" rows="5" maxlength="2000" data-fb-ph="msgPh" placeholder="اكتب اقتراحك أو المشكلة هنا…"></textarea>
-          </div>
-          <div class="fb-honey" aria-hidden="true"><label>Leave this field empty<input id="fbHoney" name="_honey" type="text" tabindex="-1" autocomplete="off" /></label></div>
-          <p class="fb-warn" data-fb="warn">من فضلك لا تكتب بريدًا إلكترونيًا ولا رقم هاتف ولا أي بيانات شخصية أو بيانات عن الأطفال.</p>
-          <div class="fb-actions">
-            <button class="btn btn-primary" id="fbSend" type="submit" data-fb="send">أرسل الرسالة</button>
-            <button class="btn btn-ghost" id="fbCopy" type="button" data-fb="copy">نسخ الرسالة</button>
-          </div>
-          <p class="fb-status" id="fbStatus" role="status" aria-live="polite" hidden></p>
-          <p class="fb-privacy" data-fb="privacy">عدّاد زيارات بسيط يعدّ الزيارات فقط، دون أي تتبّع شخصي للأطفال أو الزوار.</p>
-        </form>
-      </div>
-    </div>
-  </section>
 </main>
 
 <footer>
@@ -1047,8 +968,9 @@ window.AM_SITE_CONFIG = { goatcounterCode: "", feedbackEmail: "" };
     <p class="display" data-i18n="brand">قصص أحمد ومريم</p>
     <p><span data-i18n="footerP"></span><br><span data-i18n="tagline"></span></p>
     <p class="credit-bar"><span>© <span class="credit-year">2026</span> <span data-i18n="brand">قصص أحمد ومريم</span> — <span data-i18n="creditRights">جميع الحقوق محفوظة</span></span><span data-i18n="creditVisit">للمزيد من القصص وأوراق العمل زورونا:</span><a href="https://raljalees7-afk.github.io/ahmad-maryam-stories/" target="_blank" rel="noopener">raljalees7-afk.github.io/ahmad-maryam-stories</a></p>
-    <p class="visit-bar" id="visitBar" hidden><span data-fb="visits">زيارات الموقع</span><span class="visit-badge" id="visitBadge" hidden></span></p>
-    <p class="privacy-note" data-fb="privacy">عدّاد زيارات بسيط يعدّ الزيارات فقط، دون أي تتبّع شخصي للأطفال أو الزوار.</p>
+    <p class="visit-bar" id="visitBar"><span data-visit="visits">عدد الزوار وبلدانهم</span></p>
+    <div class="country-counter" id="countryCounter" hidden></div>
+    <p class="privacy-note" data-visit="privacy">عدّاد بسيط يعدّ الزوار وبلدانهم فقط، مرة واحدة يوميًا لكل زائر، دون كوكيز أو أي تتبّع شخصي للأطفال أو الزوار.</p>
   </div>
 </footer>
 
@@ -3465,6 +3387,7 @@ function renderFilters(el, cats, current, attr){
 }
 function renderStories(){
   var u = ui();
+  document.getElementById('storyFilters').setAttribute('aria-label', u.navStories);
   renderFilters(document.getElementById('storyFilters'),
     [{id:'all',label:u.cats.all},{id:'kids',label:u.cats.kids},{id:'family',label:u.cats.family},{id:'adventure',label:u.cats.adventure},{id:'fav',label:u.favFilter}],
     state.storyCat, 'data-story-cat');
@@ -3481,6 +3404,7 @@ function renderStories(){
 }
 function renderPoems(){
   var u = ui();
+  document.getElementById('poemFilters').setAttribute('aria-label', u.navPoetry);
   renderFilters(document.getElementById('poemFilters'),
     [{id:'all',label:u.poemCats.all},{id:'kids-poem',label:u.poemCats.kidspoem},{id:'wijdani',label:u.poemCats.wijdani},{id:'romantic',label:u.poemCats.romantic},{id:'fav',label:u.favFilter}],
     state.poemCat, 'data-poem-cat');
@@ -3939,6 +3863,15 @@ var BOOK_I18N = {
 BOOK_I18N.tr = {book1:['Ahmad ve Meryem Boyama Kitabı 1','Küçükler için büyük sayfalar ve kalın çizgiler: Ahmad, Meryem ve hilal, kelebekli harfler bahçesi.'],
  book2:['Ahmad ve Meryem Maceraları Kitabı','Küçük tren ve koyunlar, kaplumbağalı deniz teknesi — kuru ve pastel boyalar için geniş alanlar.'],
  book3:['Işık ve Huzur Boyama Kitabı','Cami ve yıldızlar, çanlı orman hayvanları — uyku öncesi, bayram ve Ramazan için sakin sayfalar.']};
+var PAGE_I18N = {
+ en:{heroes:'Ahmad & Maryam and the Crescent',garden:'The Letter Garden and the Butterfly',train:'The Little Train and the Sheep',mosque:'The Mosque and the Stars',forest:'Forest Animals and the Bell',sea:'The Sea Boat and the Turtle'},
+ fr:{heroes:'Ahmad et Maryam et le croissant',garden:'Le jardin des lettres et le papillon',train:'Le petit train et les moutons',mosque:'La mosquée et les étoiles',forest:'Les animaux de la forêt et la cloche',sea:'Le bateau et la tortue'},
+ tr:{heroes:'Ahmad ve Meryem ve Hilal',garden:'Harfler Bahçesi ve Kelebek',train:'Küçük Tren ve Koyunlar',mosque:'Cami ve Yıldızlar',forest:'Orman Hayvanları ve Çan',sea:'Deniz Teknesi ve Kaplumbağa'},
+ hi:{heroes:'अहमद और मरियम और चाँद',garden:'अक्षर बगीचा और तितली',train:'छोटी ट्रेन और भेड़ें',mosque:'मस्जिद और तारे',forest:'जंगल के जानवर और घंटी',sea:'समुद्री नाव और कछुआ'},
+ zh:{heroes:'艾哈迈德、玛丽亚姆和月亮',garden:'字母花园和蝴蝶',train:'小火车和绵羊',mosque:'清真寺和星星',forest:'森林动物和铃铛',sea:'海上小船和海龟'},
+ ko:{heroes:'아흐마드와 마리암과 초승달',garden:'글자 정원과 나비',train:'작은 기차와 양',mosque:'모스크와 별',forest:'숲속 동물들과 종',sea:'바다 배와 거북이'}
+};
+function pageTitle(pg){ return (PAGE_I18N[state.lang] && PAGE_I18N[state.lang][pg.id]) || pg.title; }
 var PALETTE = [
  ['#d64545','أحمر'],['#f07f3c','برتقالي'],['#f4b63f','أصفر'],['#ffe066','أصفر فاتح'],
  ['#5aa469','أخضر ورق'],['#3ec9a7','أخضر أحمد'],['#0e7a63','أخضر غامق'],['#2bb3a3','فيروزي'],
@@ -3947,6 +3880,15 @@ var PALETTE = [
  ['#c68642','بشرة أغمق'],['#8a5a30','بني خشب'],['#3b2a20','شعر بني'],['#d9a441','ذهبي'],
  ['#9aa5a1','رمادي'],['#2b2b2b','أسود'],['#ffffff','أبيض']
 ];
+var PALETTE_I18N = {
+ en:['Red','Orange','Yellow','Light yellow','Leaf green','Ahmad green','Dark green','Turquoise','Sky blue','Blue','Night blue','Purple','Light purple','Maryam pink','Light pink','Warm skin','Deeper skin','Wood brown','Hair brown','Gold','Grey','Black','White'],
+ fr:['Rouge','Orange','Jaune','Jaune clair','Vert feuille','Vert Ahmad','Vert foncé','Turquoise','Bleu ciel','Bleu','Bleu nuit','Violet','Violet clair','Rose Maryam','Rose clair','Peau chaude','Peau plus foncée','Brun bois','Brun cheveux','Doré','Gris','Noir','Blanc'],
+ tr:['Kırmızı','Turuncu','Sarı','Açık sarı','Yaprak yeşili','Ahmad yeşili','Koyu yeşil','Turkuaz','Gök mavisi','Mavi','Gece mavisi','Mor','Açık mor','Meryem pembesi','Açık pembe','Sıcak ten','Koyu ten','Ahşap kahvesi','Saç kahvesi','Altın','Gri','Siyah','Beyaz'],
+ hi:['लाल','नारंगी','पीला','हल्का पीला','पत्तों जैसा हरा','अहमद हरा','गहरा हरा','फ़िरोज़ी','आसमानी','नीला','रात जैसा नीला','बैंगनी','हल्का बैंगनी','मरियम गुलाबी','हल्का गुलाबी','गर्म त्वचा','गहरी त्वचा','लकड़ी भूरा','बालों जैसा भूरा','सुनहरा','धूसर','काला','सफ़ेद'],
+ zh:['红色','橙色','黄色','浅黄色','叶绿色','艾哈迈德绿','深绿色','绿松石色','天蓝色','蓝色','夜蓝色','紫色','浅紫色','玛丽亚姆粉','浅粉色','暖肤色','深肤色','木棕色','发棕色','金色','灰色','黑色','白色'],
+ ko:['빨강','주황','노랑','연노랑','잎 초록','아흐마드 초록','진초록','청록','하늘색','파랑','밤 파랑','보라','연보라','마리암 분홍','연분홍','따뜻한 피부색','진한 피부색','나무 갈색','머리 갈색','금색','회색','검정','흰색']
+};
+function paletteName(c, i){ var names = PALETTE_I18N[state.lang]; return (names && names[i]) || c[1]; }
 var COLOR_TOOLS = [
  {id:'fill', icon:'<path d="M5 11l7-7 7 7-1.6 7.2a2 2 0 0 1-2 1.6H8.6a2 2 0 0 1-2-1.6L5 11z"/><path d="M12 21.5c1.2-1.4 2-2.4 2-3.5a2 2 0 1 0-4 0c0 1.1.8 2.1 2 3.5z"/>'},
  {id:'brush', icon:'<path d="M14.5 12.5 20 7a2.1 2.1 0 0 0-3-3l-5.5 5.5"/><path d="M11 11l2 2-1.6 1.6a4.5 4.5 0 0 1-3.2 1.3H5v3.1c0 .6.5 1 1 1h3.1c1.2 0 2.4-.5 3.3-1.3L14 16.5"/>'},
@@ -3969,7 +3911,7 @@ function renderColoring(){
       + '<button type="button" class="dl" data-download-book="'+b.id+'">'+esc(u.downloadBook)+'</button></div></div></article>';
   }).join('');
   document.getElementById('pageTabs').innerHTML = COLOR_PAGES.map(function(p,i){
-    return '<button type="button" class="chip" data-color-page="'+p.id+'" aria-pressed="'+(p.id===colorState.page)+'">'+esc(u.pageLabel)+' '+(i+1)+': '+esc(p.title)+'</button>';
+    return '<button type="button" class="chip" data-color-page="'+p.id+'" aria-pressed="'+(p.id===colorState.page)+'">'+esc(u.pageLabel)+' '+(i+1)+': '+esc(pageTitle(p))+'</button>';
   }).join('');
   var canvasBox = document.getElementById('colorCanvas');
   canvasBox.innerHTML = pageById(colorState.page).svg
@@ -3986,8 +3928,8 @@ function renderColoring(){
   }
   initDrawOverlay(overlay);
   renderColorTools();
-  document.getElementById('palette').innerHTML = PALETTE.map(function(c){
-    return '<button type="button" class="swatch" data-swatch="'+c[0]+'" title="'+esc(c[1])+'" aria-label="'+esc(c[1])+'" aria-pressed="'+(c[0]===colorState.color)+'" style="background:'+c[0]+'"></button>';
+  document.getElementById('palette').innerHTML = PALETTE.map(function(c, i){
+    return '<button type="button" class="swatch" data-swatch="'+c[0]+'" title="'+esc(paletteName(c, i))+'" aria-label="'+esc(paletteName(c, i))+'" aria-pressed="'+(c[0]===colorState.color)+'" style="background:'+c[0]+'"></button>';
   }).join('');
 }
 function renderColorTools(){
@@ -4093,7 +4035,10 @@ var EXPORT_MSG = {
  ar:{ready:'✅ الملف جاهز! بدأ التنزيل، وإذا لم يبدأ اضغطي «نزّل الملف» هنا.',printReady:'🖨 جهّزنا ملف الطباعة. إذا لم تفتح نافذة الطباعة، اضغطي «افتح الملف» ثم اطبعي منه.',dl:'⬇ نزّل الملف',open:'↗ افتح الملف',close:'إغلاق',failed:'⚠ تعذّر تجهيز الملف على هذا الجهاز. جرّبي مرة أخرى، أو نزّلي صورة PNG بدل PDF.',preparing:'⏳ جارٍ تجهيز الملف… لحظات ويظهر لك زر التنزيل.',printHint:'إذا لم تفتح نافذة الطباعة، استخدمي زر «افتح الملف» بالأسفل واطبعي من الملف.'},
  en:{ready:'✅ Your file is ready! The download has started — if it has not, tap “Download file” here.',printReady:'🖨 Your print file is ready. If the print window did not open, tap “Open file” and print from there.',dl:'⬇ Download file',open:'↗ Open file',close:'Close',failed:'⚠ The file could not be prepared on this device. Please try again, or download the PNG instead of the PDF.',preparing:'⏳ Preparing your file… the download button will appear in a moment.',printHint:'If the print window did not open, use “Open file” below and print from the file.'},
  fr:{ready:'✅ Ton fichier est prêt ! Le téléchargement a commencé — sinon, touche « Télécharger » ici.',printReady:'🖨 Ton fichier d’impression est prêt. Si la fenêtre d’impression ne s’est pas ouverte, touche « Ouvrir » et imprime depuis le fichier.',dl:'⬇ Télécharger',open:'↗ Ouvrir le fichier',close:'Fermer',failed:'⚠ Impossible de préparer le fichier sur cet appareil. Réessaie, ou télécharge le PNG plutôt que le PDF.',preparing:'⏳ Préparation du fichier… le bouton de téléchargement arrive.',printHint:'Si la fenêtre d’impression ne s’est pas ouverte, utilise « Ouvrir le fichier » ci-dessous.'},
- tr:{ready:'✅ Dosyan hazır! İndirme başladı — başlamadıysa buradaki “Dosyayı indir”e dokun.',printReady:'🖨 Yazdırma dosyan hazır. Yazdırma penceresi açılmadıysa “Dosyayı aç”a dokunup oradan yazdır.',dl:'⬇ Dosyayı indir',open:'↗ Dosyayı aç',close:'Kapat',failed:'⚠ Dosya bu cihazda hazırlanamadı. Tekrar dene veya PDF yerine PNG indir.',preparing:'⏳ Dosya hazırlanıyor… indirme düğmesi birazdan görünecek.',printHint:'Yazdırma penceresi açılmadıysa aşağıdaki “Dosyayı aç”ı kullan.'}
+ tr:{ready:'✅ Dosyan hazır! İndirme başladı — başlamadıysa buradaki “Dosyayı indir”e dokun.',printReady:'🖨 Yazdırma dosyan hazır. Yazdırma penceresi açılmadıysa “Dosyayı aç”a dokunup oradan yazdır.',dl:'⬇ Dosyayı indir',open:'↗ Dosyayı aç',close:'Kapat',failed:'⚠ Dosya bu cihazda hazırlanamadı. Tekrar dene veya PDF yerine PNG indir.',preparing:'⏳ Dosya hazırlanıyor… indirme düğmesi birazdan görünecek.',printHint:'Yazdırma penceresi açılmadıysa aşağıdaki “Dosyayı aç”ı kullan.'},
+ hi:{ready:'✅ आपकी फ़ाइल तैयार है! डाउनलोड शुरू हो गया है — यदि नहीं हुआ तो यहाँ “फ़ाइल डाउनलोड करें” दबाएँ।',printReady:'🖨 आपकी प्रिंट फ़ाइल तैयार है। यदि प्रिंट विंडो नहीं खुली तो “फ़ाइल खोलें” दबाकर वहीं से प्रिंट करें।',dl:'⬇ फ़ाइल डाउनलोड करें',open:'↗ फ़ाइल खोलें',close:'बंद करें',failed:'⚠ इस डिवाइस पर फ़ाइल तैयार नहीं हो सकी। कृपया फिर प्रयास करें, या PDF के बजाय PNG डाउनलोड करें।',preparing:'⏳ आपकी फ़ाइल तैयार हो रही है… डाउनलोड बटन कुछ ही पल में आएगा।',printHint:'यदि प्रिंट विंडो नहीं खुली तो नीचे “फ़ाइल खोलें” का उपयोग करके फ़ाइल से प्रिंट करें।'},
+ zh:{ready:'✅ 文件已准备好！下载已开始——如果没有，请点这里的“下载文件”。',printReady:'🖨 打印文件已准备好。如果打印窗口没有打开，请点“打开文件”再从那里打印。',dl:'⬇ 下载文件',open:'↗ 打开文件',close:'关闭',failed:'⚠ 此设备无法准备文件。请重试，或下载 PNG 而不是 PDF。',preparing:'⏳ 正在准备文件……下载按钮稍后出现。',printHint:'如果打印窗口没有打开，请用下面的“打开文件”从文件打印。'},
+ ko:{ready:'✅ 파일이 준비됐어요! 다운로드가 시작됐어요 — 시작되지 않았다면 여기 “파일 내려받기”를 눌러 주세요.',printReady:'🖨 인쇄 파일이 준비됐어요. 인쇄 창이 열리지 않았다면 “파일 열기”를 눌러 거기서 인쇄해 주세요.',dl:'⬇ 파일 내려받기',open:'↗ 파일 열기',close:'닫기',failed:'⚠ 이 기기에서 파일을 준비하지 못했어요. 다시 시도하거나 PDF 대신 PNG를 내려받아 주세요.',preparing:'⏳ 파일을 준비하고 있어요… 다운로드 버튼이 곧 나타나요.',printHint:'인쇄 창이 열리지 않았다면 아래 “파일 열기”로 파일에서 인쇄해 주세요.'}
 };
 function exportMsg(){ return EXPORT_MSG[state.lang] || EXPORT_MSG.en; }
 function isMobileExport(){
@@ -4224,14 +4169,15 @@ function busyBtn(btn, on){
   else { btn.disabled = false; if(btn.dataset.label) btn.textContent = btn.dataset.label; }
 }
 function bookHtml(b){
+  var bt = (BOOK_I18N[state.lang] && BOOK_I18N[state.lang][b.id]) || [b.title, b.desc];
   var pages = b.pages.map(function(id){
     var p = pageById(id);
-    return '<section class="page"><h2>'+esc(p.title)+'</h2>'+p.svg+'</section>';
+    return '<section class="page"><h2>'+esc(pageTitle(p))+'</h2>'+p.svg+'</section>';
   }).join('');
-  return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>'+esc(b.title)+'</title>'
+  return '<!doctype html><html lang="'+esc(state.lang)+'" dir="'+(state.lang==='ar'?'rtl':'ltr')+'"><head><meta charset="utf-8"><title>'+esc(bt[0])+'</title>'
     + '<style>body{font-family:sans-serif;text-align:center;color:#173b33}.page{page-break-after:always;padding:24px}.page svg{width:100%;max-width:720px;height:auto}h1{margin-top:60px}'
     + '</style></head><body>'
-    + '<h1>'+esc(b.title)+'</h1><p>قصص أحمد ومريم — دفتر تلوين للطباعة على ورق A4 سميك، وجه واحد لكل صفحة.</p>'
+    + '<h1>'+esc(bt[0])+'</h1><p>'+esc(bt[1])+'</p>'
     + pages + '</body></html>';
 }
 document.addEventListener('click', function(e){
@@ -4415,7 +4361,7 @@ function downloadColoringBook(bk, btn){
       ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
       ctx.fillStyle = '#173b33'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.font = '800 ' + Math.round(W * 0.045) + 'px "Baloo Bhaijaan 2","Rubik",sans-serif';
-      ctx.fillText(pageById(pageId).title, W / 2, Math.round(H * 0.055));
+      ctx.fillText(pageTitle(pageById(pageId)), W / 2, Math.round(H * 0.055));
       var iw = W - Math.round(W * 0.08), ih = Math.round(iw * canvas.height / canvas.width);
       ctx.drawImage(canvas, Math.round(W * 0.04), Math.round(H * 0.11), iw, ih);
       try{ jpegs.push(wsCanvasJpeg(page, isMobileExport() ? 0.8 : 0.87)); }
@@ -7834,7 +7780,10 @@ var PHOTO_MSG = {
  ar:{style3d:'ثلاثي الأبعاد ناعم ✨',style2d:'ثنائي الأبعاد كرتوني',zoom:'حجم الصورة / التقريب',panX:'تحريك يمينًا / يسارًا',panY:'تحريك لأعلى / أسفل',rotate:'تدوير الصورة',strength:'قوة التأثير الكرتوني',picSize:'حجم صورة الطفل على الورقة',apply:'✔ اعتماد الصورة على الورقة والقصة',reset:'إعادة ضبط القص',rotL:'↺ تدوير يسارًا',rotR:'تدوير يمينًا ↻',hint:'اسحبي الصورة بإصبعك لتحريكها، وقرّبي بإصبعين للتكبير، ثم اضغطي «اعتماد». المعاينة الدائرية هي ما سيظهر على الورقة تمامًا.',honest:'تأثير فني داخل المتصفح يحاكي أسلوب أحمد ومريم، وليس توليد ذكاء اصطناعي حقيقيًا — وصورة طفلك لا تغادر جهازك أبدًا. صورة وجه واضحة بإضاءة جيدة تعطي أجمل نتيجة.',applied:'✔ اعتُمدت صورة الطفل! ستظهر الآن على ورقة العمل والقصة.'},
  en:{style3d:'Soft 3D ✨',style2d:'2D cartoon',zoom:'Photo size / zoom',panX:'Move left / right',panY:'Move up / down',rotate:'Rotate photo',strength:'Cartoon effect strength',picSize:'Child picture size on the sheet',apply:'✔ Apply picture to sheet & story',reset:'Reset crop',rotL:'↺ Rotate left',rotR:'Rotate right ↻',hint:'Drag the picture to move it, pinch with two fingers to zoom, then tap Apply. The round preview is exactly what appears on the sheet.',honest:'An in-browser art effect in Ahmad & Maryam’s style — not true AI generation — and your child’s photo never leaves your device. A clear, well-lit face photo gives the prettiest result.',applied:'✔ Picture applied! It now appears on the worksheet and the story.'},
  fr:{style3d:'3D doux ✨',style2d:'Dessin 2D',zoom:'Taille / zoom',panX:'Déplacer gauche / droite',panY:'Déplacer haut / bas',rotate:'Pivoter la photo',strength:'Force de l’effet',picSize:'Taille de l’image sur la fiche',apply:'✔ Appliquer à la fiche et à l’histoire',reset:'Réinitialiser le cadrage',rotL:'↺ Pivoter à gauche',rotR:'Pivoter à droite ↻',hint:'Glisse l’image pour la déplacer, pince avec deux doigts pour zoomer, puis touche Appliquer.',honest:'Un effet artistique dans le navigateur, dans le style d’Ahmad et Maryam — pas une vraie génération IA — et la photo ne quitte jamais ton appareil.',applied:'✔ Image appliquée ! Elle apparaît sur la fiche et l’histoire.'},
- tr:{style3d:'Yumuşak 3B ✨',style2d:'2B çizgi film',zoom:'Fotoğraf boyutu / yakınlaştırma',panX:'Sağa / sola taşı',panY:'Yukarı / aşağı taşı',rotate:'Fotoğrafı döndür',strength:'Karikatür etkisi gücü',picSize:'Sayfadaki çocuk resmi boyutu',apply:'✔ Resmi sayfaya ve hikâyeye uygula',reset:'Kırpmayı sıfırla',rotL:'↺ Sola döndür',rotR:'Sağa döndür ↻',hint:'Resmi sürükleyerek taşı, iki parmakla yakınlaştır, sonra Uygula’ya dokun.',honest:'Tarayıcı içinde Ahmad ve Maryam tarzında sanatsal bir etki — gerçek yapay zekâ üretimi değil — ve fotoğraf cihazından hiç ayrılmaz.',applied:'✔ Resim uygulandı! Artık çalışma sayfasında ve hikâyede görünüyor.'}
+ tr:{style3d:'Yumuşak 3B ✨',style2d:'2B çizgi film',zoom:'Fotoğraf boyutu / yakınlaştırma',panX:'Sağa / sola taşı',panY:'Yukarı / aşağı taşı',rotate:'Fotoğrafı döndür',strength:'Karikatür etkisi gücü',picSize:'Sayfadaki çocuk resmi boyutu',apply:'✔ Resmi sayfaya ve hikâyeye uygula',reset:'Kırpmayı sıfırla',rotL:'↺ Sola döndür',rotR:'Sağa döndür ↻',hint:'Resmi sürükleyerek taşı, iki parmakla yakınlaştır, sonra Uygula’ya dokun.',honest:'Tarayıcı içinde Ahmad ve Maryam tarzında sanatsal bir etki — gerçek yapay zekâ üretimi değil — ve fotoğraf cihazından hiç ayrılmaz.',applied:'✔ Resim uygulandı! Artık çalışma sayfasında ve hikâyede görünüyor.'},
+ hi:{style3d:'नरम 3D ✨',style2d:'2D कार्टून',zoom:'फ़ोटो का आकार / ज़ूम',panX:'बाएँ / दाएँ ले जाएँ',panY:'ऊपर / नीचे ले जाएँ',rotate:'फ़ोटो घुमाएँ',strength:'कार्टून प्रभाव की ताक़त',picSize:'वर्कशीट पर बच्चे की तस्वीर का आकार',apply:'✔ तस्वीर वर्कशीट और कहानी पर लगाएँ',reset:'क्रॉप रीसेट करें',rotL:'↺ बाएँ घुमाएँ',rotR:'दाएँ घुमाएँ ↻',hint:'तस्वीर को खींचकर ले जाएँ, दो उंगलियों से ज़ूम करें, फिर “लगाएँ” दबाएँ। गोल झलक बिल्कुल वैसी है जैसी वर्कशीट पर आएगी।',honest:'ब्राउज़र के अंदर का कला-प्रभाव, अहमद और मरियम की शैली में — असली AI निर्माण नहीं — और आपके बच्चे की फ़ोटो कभी आपके डिवाइस से बाहर नहीं जाती। साफ़, अच्छी रोशनी वाली चेहरे की फ़ोटो सबसे सुंदर परिणाम देती है।',applied:'✔ तस्वीर लग गई! अब यह वर्कशीट और कहानी पर दिखाई देगी।'},
+ zh:{style3d:'柔和 3D ✨',style2d:'2D 卡通',zoom:'照片大小 / 缩放',panX:'左右移动',panY:'上下移动',rotate:'旋转照片',strength:'卡通效果强度',picSize:'练习单上孩子图片的大小',apply:'✔ 把图片用到练习单和故事上',reset:'重置裁剪',rotL:'↺ 向左旋转',rotR:'向右旋转 ↻',hint:'拖动图片移动位置，用两根手指缩放，然后点“应用”。圆形预览正是练习单上的样子。',honest:'这是浏览器内的艺术效果，采用艾哈迈德和玛丽亚姆的风格——不是真正的 AI 生成——您孩子的照片永远不会离开您的设备。清晰、光线好的脸部照片效果最美。',applied:'✔ 图片已应用！现在它会出现在练习单和故事上。'},
+ ko:{style3d:'부드러운 3D ✨',style2d:'2D 만화',zoom:'사진 크기 / 확대',panX:'왼쪽 / 오른쪽으로 이동',panY:'위 / 아래로 이동',rotate:'사진 회전',strength:'만화 효과 강도',picSize:'학습지에 들어갈 아이 그림 크기',apply:'✔ 학습지와 이야기에 그림 적용하기',reset:'자르기 초기화',rotL:'↺ 왼쪽으로 회전',rotR:'오른쪽으로 회전 ↻',hint:'그림을 끌어 옮기고, 두 손가락으로 확대한 뒤 “적용”을 눌러 주세요. 동그란 미리보기가 학습지에 나오는 모습 그대로예요.',honest:'브라우저 안에서 만드는 아흐마드와 마리암 스타일의 예술 효과예요 — 진짜 AI 생성이 아니며, 아이 사진은 기기를 절대 떠나지 않아요. 밝고 선명한 얼굴 사진이 가장 예쁘게 나와요.',applied:'✔ 그림이 적용됐어요! 이제 학습지와 이야기에 나타나요.'}
 };
 function photoMsg(){ return PHOTO_MSG[state.lang] || PHOTO_MSG.en; }
 function defaultPhotoEdit(){
@@ -8043,7 +7992,10 @@ var SHEET_MSG = {
  ar:{h:'✏️ محرر ورقة العمل قبل الطباعة',title:'عنوان الورقة (اتركيه فارغًا للعنوان الأصلي)',instructions:'تعليمات للطفل تظهر تحت العنوان',note:'ملاحظة المعلمة أسفل الورقة',date:'التاريخ',frame:'لون الإطار',bg:'لون خلفية الورقة',decor:'زخرفة الأركان',stickers:'ملصقات على الورقة',photoPos:'مكان صورة الطفل',photoShape:'شكل إطار صورة الطفل',photoFrame:'لون إطار الصورة',shCircle:'⭕ دائرة',shSquircle:'🟪 مربع ناعم',shStar:'⭐ نجمة',shHeart:'❤️ قلب',shBubble:'💬 فقاعة',shScallop:'🌸 وردة',shHexagon:'⬡ سداسي',shArch:'🌈 قوس',shDiamond:'💎 معيّن',start:'البداية',end:'النهاية',stars:'نجوم ⭐',hearts:'قلوب ❤️',flowers:'ورود 🌸',moons:'أهلّة 🌙',none:'بدون',hint:'كل تعديل يظهر فورًا في معاينة A4 بجانبك، وهي نفسها ما سيُطبع ويُنزّل تمامًا. الورقة المطبوعة والمنزلة بلا أي صورة أو علامة أو حقوق نشر، فقط اسم الطالب وصورته بإطارها إن أضفتهما. الاسم والصف والتاريخ يمكن تركها فارغة ليكتبها الطفل بيده.'},
  en:{h:'✏️ Worksheet editor (before printing)',title:'Worksheet title (leave empty for the original)',instructions:'Instructions for the child, under the title',note:'Teacher’s note at the foot of the sheet',date:'Date',frame:'Frame color',bg:'Sheet background',decor:'Corner decoration',stickers:'Stickers on the sheet',photoPos:'Child picture position',photoShape:'Child picture frame shape',photoFrame:'Picture frame color',shCircle:'⭕ Circle',shSquircle:'🟪 Soft square',shStar:'⭐ Star',shHeart:'❤️ Heart',shBubble:'💬 Bubble',shScallop:'🌸 Flower',shHexagon:'⬡ Hexagon',shArch:'🌈 Arch',shDiamond:'💎 Diamond',start:'Start',end:'End',stars:'Stars ⭐',hearts:'Hearts ❤️',flowers:'Flowers 🌸',moons:'Moons 🌙',none:'None',hint:'Every change appears instantly in the A4 preview beside you — exactly what will print and download. The printed sheet carries no picture, mark or copyright — only the student’s name and framed photo if you add them.'},
  fr:{h:'✏️ Éditeur de la fiche (avant impression)',title:'Titre de la fiche (vide = titre original)',instructions:'Consignes pour l’enfant, sous le titre',note:'Note de l’enseignante en bas de la fiche',date:'Date',frame:'Couleur du cadre',bg:'Fond de la fiche',decor:'Décoration des coins',stickers:'Autocollants',photoPos:'Position de la photo de l’enfant',photoShape:'Forme du cadre de la photo',photoFrame:'Couleur du cadre',shCircle:'⭕ Cercle',shSquircle:'🟪 Carré doux',shStar:'⭐ Étoile',shHeart:'❤️ Cœur',shBubble:'💬 Bulle',shScallop:'🌸 Fleur',shHexagon:'⬡ Hexagone',shArch:'🌈 Arche',shDiamond:'💎 Losange',start:'Début',end:'Fin',stars:'Étoiles ⭐',hearts:'Cœurs ❤️',flowers:'Fleurs 🌸',moons:'Lunes 🌙',none:'Aucune',hint:'Chaque changement apparaît aussitôt dans l’aperçu A4 — exactement ce qui sera imprimé et téléchargé.'},
- tr:{h:'✏️ Çalışma sayfası düzenleyici (yazdırmadan önce)',title:'Sayfa başlığı (boş bırakırsanız özgün başlık)',instructions:'Başlığın altında çocuğa yönerge',note:'Sayfanın altında öğretmen notu',date:'Tarih',frame:'Çerçeve rengi',bg:'Sayfa arka planı',decor:'Köşe süsü',stickers:'Çıkartmalar',photoPos:'Çocuk resmi konumu',photoShape:'Çocuk resmi çerçeve şekli',photoFrame:'Çerçeve rengi',shCircle:'⭕ Daire',shSquircle:'🟪 Yumuşak kare',shStar:'⭐ Yıldız',shHeart:'❤️ Kalp',shBubble:'💬 Baloncuk',shScallop:'🌸 Çiçek',shHexagon:'⬡ Altıgen',shArch:'🌈 Kemer',shDiamond:'💎 Elmas',start:'Başlangıç',end:'Bitiş',stars:'Yıldızlar ⭐',hearts:'Kalpler ❤️',flowers:'Çiçekler 🌸',moons:'Hilaller 🌙',none:'Yok',hint:'Her değişiklik yanınızdaki A4 önizlemede anında görünür — yazdırılacak ve indirilecek olanın aynısıdır.'}
+ tr:{h:'✏️ Çalışma sayfası düzenleyici (yazdırmadan önce)',title:'Sayfa başlığı (boş bırakırsanız özgün başlık)',instructions:'Başlığın altında çocuğa yönerge',note:'Sayfanın altında öğretmen notu',date:'Tarih',frame:'Çerçeve rengi',bg:'Sayfa arka planı',decor:'Köşe süsü',stickers:'Çıkartmalar',photoPos:'Çocuk resmi konumu',photoShape:'Çocuk resmi çerçeve şekli',photoFrame:'Çerçeve rengi',shCircle:'⭕ Daire',shSquircle:'🟪 Yumuşak kare',shStar:'⭐ Yıldız',shHeart:'❤️ Kalp',shBubble:'💬 Baloncuk',shScallop:'🌸 Çiçek',shHexagon:'⬡ Altıgen',shArch:'🌈 Kemer',shDiamond:'💎 Elmas',start:'Başlangıç',end:'Bitiş',stars:'Yıldızlar ⭐',hearts:'Kalpler ❤️',flowers:'Çiçekler 🌸',moons:'Hilaller 🌙',none:'Yok',hint:'Her değişiklik yanınızdaki A4 önizlemede anında görünür — yazdırılacak ve indirilecek olanın aynısıdır.'},
+ hi:{h:'✏️ वर्कशीट संपादक (प्रिंट से पहले)',title:'वर्कशीट का शीर्षक (मूल के लिए खाली छोड़ें)',instructions:'शीर्षक के नीचे बच्चे के लिए निर्देश',note:'वर्कशीट के नीचे शिक्षिका की टिप्पणी',date:'तारीख़',frame:'फ़्रेम का रंग',bg:'वर्कशीट की पृष्ठभूमि',decor:'कोनों की सजावट',stickers:'वर्कशीट पर स्टिकर',photoPos:'बच्चे की तस्वीर की जगह',photoShape:'बच्चे की तस्वीर के फ़्रेम का आकार',photoFrame:'तस्वीर फ़्रेम का रंग',shCircle:'⭕ गोल',shSquircle:'🟪 नरम चौकोर',shStar:'⭐ तारा',shHeart:'❤️ दिल',shBubble:'💬 बुलबुला',shScallop:'🌸 फूल',shHexagon:'⬡ षट्भुज',shArch:'🌈 मेहराब',shDiamond:'💎 हीरा',start:'शुरुआत',end:'अंत',stars:'तारे ⭐',hearts:'दिल ❤️',flowers:'फूल 🌸',moons:'चाँद 🌙',none:'कोई नहीं',hint:'हर बदलाव आपके पास वाले A4 पूर्वावलोकन में तुरंत दिखता है — बिल्कुल वैसा ही जैसा प्रिंट और डाउनलोड होगा। छपी वर्कशीट पर कोई तस्वीर, निशान या कॉपीराइट नहीं होता — केवल छात्र का नाम और, यदि आप जोड़ें तो, फ़्रेम वाली फ़ोटो।'},
+ zh:{h:'✏️ 练习单编辑器（打印前）',title:'练习单标题（留空则用原标题）',instructions:'标题下给孩子的说明',note:'练习单底部的老师备注',date:'日期',frame:'边框颜色',bg:'练习单背景',decor:'角落装饰',stickers:'练习单上的贴纸',photoPos:'孩子图片的位置',photoShape:'孩子图片边框形状',photoFrame:'图片边框颜色',shCircle:'⭕ 圆形',shSquircle:'🟪 柔和方形',shStar:'⭐ 星星',shHeart:'❤️ 爱心',shBubble:'💬 气泡',shScallop:'🌸 花朵',shHexagon:'⬡ 六边形',shArch:'🌈 拱形',shDiamond:'💎 菱形',start:'开始',end:'结束',stars:'星星 ⭐',hearts:'爱心 ❤️',flowers:'花朵 🌸',moons:'月亮 🌙',none:'无',hint:'每个改动都会立刻出现在旁边的 A4 预览中——正是打印和下载的样子。打印出的练习单上没有任何图片、标记或版权——只有学生的名字，以及您添加的带框照片。'},
+ ko:{h:'✏️ 학습지 편집기 (인쇄 전)',title:'학습지 제목 (원본을 쓰려면 비워 두세요)',instructions:'제목 아래 아이를 위한 안내',note:'학습지 아래 선생님 메모',date:'날짜',frame:'테두리 색상',bg:'학습지 배경',decor:'모서리 장식',stickers:'학습지 스티커',photoPos:'아이 그림 위치',photoShape:'아이 그림 테두리 모양',photoFrame:'그림 테두리 색상',shCircle:'⭕ 동그라미',shSquircle:'🟪 부드러운 네모',shStar:'⭐ 별',shHeart:'❤️ 하트',shBubble:'💬 말풍선',shScallop:'🌸 꽃',shHexagon:'⬡ 육각형',shArch:'🌈 아치',shDiamond:'💎 다이아몬드',start:'시작',end:'끝',stars:'별 ⭐',hearts:'하트 ❤️',flowers:'꽃 🌸',moons:'달 🌙',none:'없음',hint:'모든 변경은 옆의 A4 미리보기에 바로 나타나요 — 인쇄하고 내려받는 모습 그대로예요. 인쇄된 학습지에는 그림도, 표시도, 저작권 문구도 없어요 — 학생 이름과, 추가하시면 테두리 있는 사진만 있어요.'}
 };
 function sheetMsg(){ return SHEET_MSG[state.lang] || SHEET_MSG.en; }
 var SHEET_FRAMES = ['#0e7a63','#e86a92','#3d9bc4','#f4b63f','#7c6bb3','#e05a4e'];
@@ -8057,17 +8009,17 @@ function sheetEditorHtml(){
         '" aria-pressed="' + (current === o[0]) + '">' + esc(o[1]) + '</button>';
     }).join('') + '</div>';
   }
-  function swatches(attr, colors, current){
-    return '<div class="ws-chips" role="group">' + colors.map(function(c){
+  function swatches(attr, colors, current, groupLabel){
+    return '<div class="ws-chips" role="group" aria-label="' + esc(groupLabel || '') + '">' + colors.map(function(c){
       return '<button type="button" class="ws-chip sheet-swatch" data-' + attr + '="' + c +
-        '" aria-pressed="' + (current === c) + '" aria-label="' + c +
+        '" aria-pressed="' + (current === c) + '" aria-label="' + esc((groupLabel ? groupLabel + ' ' : '') + c) +
         '" style="background:' + c + '"></button>';
     }).join('') + '</div>';
   }
   function field(param, label, val, ph){
-    return '<div class="ws-field"><label>' + esc(label) + '</label>' +
+    return '<div class="ws-field"><label>' + esc(label) +
       '<input type="text" data-sheet-field="' + param + '" maxlength="90" value="' +
-      esc(val) + '" placeholder="' + esc(ph || '') + '" /></div>';
+      esc(val) + '" placeholder="' + esc(ph || '') + '" aria-label="' + esc(label) + '" /></label></div>';
   }
   var editorOpen = (wsState.sheetEditorOpen != null) ? wsState.sheetEditorOpen : (window.innerWidth > 900);
   return '<details class="sheet-editor"' + (editorOpen ? ' open' : '') + '><summary>' + esc(m.h) + '</summary>'
@@ -8075,25 +8027,25 @@ function sheetEditorHtml(){
     + field('title', m.title, sh.title)
     + field('instructions', m.instructions, sh.instructions)
     + field('note', m.note, sh.note)
-    + '<div class="ws-field"><label>' + esc(m.date) + '</label>'
+    + '<div class="ws-field"><label>' + esc(m.date)
     + '<input type="text" data-sheet-field="date" maxlength="30" value="' + esc(wsState.date) +
-    '" placeholder="2026 / 12 / 18" /></div>'
-    + '<div class="ws-field"><label>' + esc(m.frame) + '</label>' + swatches('sheet-frame', SHEET_FRAMES, sh.frame) + '</div>'
-    + '<div class="ws-field"><label>' + esc(m.bg) + '</label>' + swatches('sheet-bg', SHEET_BGS, sh.bg) + '</div>'
+    '" placeholder="2026 / 12 / 18" aria-label="' + esc(m.date) + '" /></label></div>'
+    + '<div class="ws-field"><label>' + esc(m.frame) + '</label>' + swatches('sheet-frame', SHEET_FRAMES, sh.frame, m.frame) + '</div>'
+    + '<div class="ws-field"><label>' + esc(m.bg) + '</label>' + swatches('sheet-bg', SHEET_BGS, sh.bg, m.bg) + '</div>'
     + '<div class="ws-field"><label>' + esc(m.decor) + '</label>'
     + chips('sheet-decor', [['stars',m.stars],['hearts',m.hearts],['flowers',m.flowers],['moons',m.moons],['none',m.none]], sh.decor) + '</div>'
     + '<div class="ws-field"><label>' + esc(m.stickers) + '</label><div class="ws-chips" role="group">'
     + SHEET_STICKERS.map(function(st){
         return '<button type="button" class="ws-chip" data-sheet-sticker="' + st +
-          '" aria-pressed="' + (sh.stickers.indexOf(st) >= 0) + '">' + st + '</button>';
+          '" aria-pressed="' + (sh.stickers.indexOf(st) >= 0) + '" aria-label="' + esc(m.stickers + ' ' + st) + '">' + st + '</button>';
       }).join('') + '</div></div>'
     + '<div class="ws-field"><label>' + esc(m.photoPos) + '</label>'
     + chips('sheet-photopos', [['start',m.start],['end',m.end]], sh.photoPos) + '</div>'
     + '<div class="ws-field"><label>' + esc(m.photoShape) + '</label>'
     + chips('sheet-photoshape', [['circle',m.shCircle],['squircle',m.shSquircle],['star',m.shStar],['heart',m.shHeart],['bubble',m.shBubble],['scallop',m.shScallop],['hexagon',m.shHexagon],['arch',m.shArch],['diamond',m.shDiamond]], sh.photoShape) + '</div>'
-    + '<div class="ws-field"><label>' + esc(m.photoFrame) + '</label>' + swatches('sheet-photoframe', SHEET_FRAMES, sh.photoFrame) + '</div>'
+    + '<div class="ws-field"><label>' + esc(m.photoFrame) + '</label>' + swatches('sheet-photoframe', SHEET_FRAMES, sh.photoFrame, m.photoFrame) + '</div>'
     + '<div class="ws-field"><label>' + esc(photoMsg().picSize) + '</label>'
-    + '<input type="range" data-sheet-picsize="1" min="0.65" max="1.45" step="0.01" value="' + wsState.applied.picSize + '" /></div>'
+    + '<input type="range" data-sheet-picsize="1" min="0.65" max="1.45" step="0.01" value="' + wsState.applied.picSize + '" aria-label="' + esc(photoMsg().picSize) + '" /></div>'
     + '<div class="photo-sliders">'
     + '<label>' + esc(m.photoPos) + ' ↔<input type="range" data-sheet-range="photoDX" min="-70" max="70" step="2" value="' + sh.photoDX + '" /></label>'
     + '<label>' + esc(m.photoPos) + ' ↕<input type="range" data-sheet-range="photoDY" min="-40" max="40" step="2" value="' + sh.photoDY + '" /></label>'
@@ -9413,149 +9365,59 @@ applyLang(detectLang());
 if(window.__pageReady) window.__pageReady();
 </script>
 <script>
-/* ===== الاقتراحات والشكاوى + عدّاد الزيارات + GoatCounter =====
-   الإعدادات في window.AM_SITE_CONFIG أعلى الصفحة.
-   العدّاد والتحليلات يعملان فقط على مضيف GitHub Pages الرسمي حتى لا تُحسب المعاينات. */
+/* ===== عدّاد الزوار والبلدان =====
+   عدّاد بلدان مجاني من measuremy.site أُنشئ نيابة عن Rama دون أي حساب أو بريد
+   أو دفع أو خطوة منها (2026-12-18). الرقم التعريفي: neVyzBKzbU
+   صفحة الإحصاءات (كل البلدان وأعدادها): https://measuremy.site/counter/neVyzBKzbU
+   يعرض في التذييل مجموع الزوار وأعلام البلدان وأسماءها وعدد زوار كل بلد،
+   ويُحسب كل زائر مرة واحدة يوميًا ببصمة أحادية الاتجاه، دون كوكيز ودون
+   تخزين عناوين IP ودون تتبّع شخصي. يُحمَّل ويُحسَب فقط على مضيف
+   GitHub Pages الرسمي raljalees7-afk.github.io حتى لا تظهر المعاينات ولا تُحسب. */
 (function(){
-  var CFG = window.AM_SITE_CONFIG || {};
   var ON_SITE = location.hostname === 'raljalees7-afk.github.io';
-  var FB = {
-   ar:{nav:'الاقتراحات والشكاوى',h:'الاقتراحات والشكاوى',p:'رأيكم يهمنا! أخبرونا باقتراح جميل، أو مشكلة واجهتكم، أو ملاحظة صغيرة، وسنقرأ كل رسالة ونصلح ما نستطيع بإذن الله.',nameLabel:'الاسم (اختياري)',namePh:'مثال: أم أحمد',typeLabel:'نوع الرسالة',suggestion:'اقتراح',complaint:'شكوى',note:'ملاحظة',msgLabel:'رسالتك',msgPh:'اكتب اقتراحك أو المشكلة هنا…',warn:'من فضلك لا تكتب بريدًا إلكترونيًا ولا رقم هاتف ولا أي بيانات شخصية أو بيانات عن الأطفال.',send:'أرسل الرسالة',sending:'جارٍ الإرسال…',copy:'نسخ الرسالة',copied:'نُسخت الرسالة! الصقها وأرسلها بأي وسيلة تناسبك.',copyFail:'لم نتمكن من النسخ تلقائيًا؛ حدّد نص رسالتك وانسخه يدويًا.',soon:'شكرًا لك! الإرسال المباشر من الموقع سيُفعَّل قريبًا بإذن الله. رسالتك محفوظة هنا كما كتبتها، واضغط «نسخ الرسالة» لنسخها كاملة وإرسالها بأي وسيلة تناسبك حتى لا تضيع.',success:'وصلت رسالتك، شكرًا جزيلًا لك! سنقرأها ونعمل على ما فيها بإذن الله.',fail:'عذرًا، لم تُرسل الرسالة. تحقق من اتصالك بالإنترنت وحاول مرة أخرى، أو انسخ رسالتك وأرسلها بأي وسيلة أخرى؛ نصّك محفوظ هنا.',empty:'اكتب رسالتك أولًا ثم اضغط إرسال.',privacy:'عدّاد زيارات بسيط يعدّ الزيارات فقط، دون أي تتبّع شخصي للأطفال أو الزوار.',visits:'زيارات الموقع',cardSub:'اقتراح جميل أو مشكلة؟ أخبرنا هنا — اضغط واكتب رسالتك'},
-   en:{nav:'Suggestions & Complaints',h:'Suggestions & Complaints',p:'Your opinion matters to us! Tell us a nice idea, a problem you faced, or a small note, and we will read every message and fix what we can, God willing.',nameLabel:'Name (optional)',namePh:'e.g. Ahmad’s mum',typeLabel:'Message type',suggestion:'Suggestion',complaint:'Complaint',note:'Note',msgLabel:'Your message',msgPh:'Write your suggestion or the problem here…',warn:'Please do not write an email address, phone number, or any personal details or details about children.',send:'Send message',sending:'Sending…',copy:'Copy message',copied:'Message copied! Paste it and send it any way you like.',copyFail:'We could not copy automatically; please select your message text and copy it manually.',soon:'Thank you! Direct sending from the website will be switched on soon, God willing. Your message is kept here exactly as you wrote it — tap “Copy message” to copy it in full and send it any way you like so it is not lost.',success:'Your message arrived, thank you so much! We will read it and act on it, God willing.',fail:'Sorry, the message was not sent. Check your internet connection and try again, or copy your message and send it another way; your text is kept here.',empty:'Write your message first, then tap Send.',privacy:'A simple visit counter that only counts visits, with no personal tracking of children or visitors.',visits:'Site visits',cardSub:'A nice idea or a problem? Tell us here — tap and write your message'},
-   fr:{nav:'Suggestions et plaintes',h:'Suggestions et plaintes',p:'Votre avis compte pour nous ! Partagez une belle idée, un problème rencontré ou une petite remarque : nous lirons chaque message et corrigerons ce que nous pourrons, si Dieu le veut.',nameLabel:'Nom (facultatif)',namePh:'ex. : maman d’Ahmad',typeLabel:'Type de message',suggestion:'Suggestion',complaint:'Plainte',note:'Remarque',msgLabel:'Votre message',msgPh:'Écrivez votre suggestion ou le problème ici…',warn:'Merci de ne pas écrire d’adresse e-mail, de numéro de téléphone, ni aucune donnée personnelle ou concernant les enfants.',send:'Envoyer le message',sending:'Envoi en cours…',copy:'Copier le message',copied:'Message copié ! Collez-le et envoyez-le comme vous voulez.',copyFail:'La copie automatique a échoué ; sélectionnez le texte de votre message et copiez-le manuellement.',soon:'Merci ! L’envoi direct depuis le site sera activé bientôt, si Dieu le veut. Votre message est conservé ici tel que vous l’avez écrit : touchez « Copier le message » pour le copier en entier et l’envoyer comme vous voulez, afin de ne pas le perdre.',success:'Votre message est bien arrivé, merci beaucoup ! Nous le lirons et en tiendrons compte, si Dieu le veut.',fail:'Désolé, le message n’a pas été envoyé. Vérifiez votre connexion Internet et réessayez, ou copiez votre message et envoyez-le autrement ; votre texte est conservé ici.',empty:'Écrivez d’abord votre message, puis touchez Envoyer.',privacy:'Un compteur de visites simple qui compte seulement les visites, sans aucun suivi personnel des enfants ni des visiteurs.',visits:'Visites du site',cardSub:'Une belle idée ou un problème ? Dites-le-nous ici — touchez et écrivez votre message'},
-   tr:{nav:'Öneri ve Şikâyetler',h:'Öneri ve Şikâyetler',p:'Görüşünüz bizim için önemli! Güzel bir fikrinizi, karşılaştığınız bir sorunu ya da küçük bir notu bize yazın; her mesajı okuyup elimizden geleni düzelteceğiz inşallah.',nameLabel:'İsim (isteğe bağlı)',namePh:'örn. Ahmet’in annesi',typeLabel:'Mesaj türü',suggestion:'Öneri',complaint:'Şikâyet',note:'Not',msgLabel:'Mesajınız',msgPh:'Önerinizi ya da sorunu buraya yazın…',warn:'Lütfen e-posta adresi, telefon numarası ya da çocuklarla ilgili hiçbir kişisel bilgi yazmayın.',send:'Mesajı gönder',sending:'Gönderiliyor…',copy:'Mesajı kopyala',copied:'Mesaj kopyalandı! Yapıştırıp dilediğiniz yolla gönderin.',copyFail:'Otomatik kopyalama başarısız oldu; mesaj metninizi seçip elle kopyalayın.',soon:'Teşekkürler! Siteden doğrudan gönderim yakında açılacak inşallah. Mesajınız yazdığınız gibi burada duruyor; kaybolmaması için “Mesajı kopyala”ya dokunup tamamını kopyalayın ve dilediğiniz yolla gönderin.',success:'Mesajınız ulaştı, çok teşekkürler! Okuyup gereğini yapacağız inşallah.',fail:'Üzgünüz, mesaj gönderilemedi. İnternet bağlantınızı kontrol edip tekrar deneyin ya da mesajınızı kopyalayıp başka yolla gönderin; metniniz burada duruyor.',empty:'Önce mesajınızı yazın, sonra Gönder’e dokunun.',privacy:'Yalnızca ziyaretleri sayan basit bir sayaç; çocuklar ya da ziyaretçiler için hiçbir kişisel takip yoktur.',visits:'Site ziyaretleri',cardSub:'Güzel bir fikir ya da bir sorun mu var? Buradan bize yazın — dokunun ve mesajınızı yazın'},
-   hi:{nav:'सुझाव और शिकायतें',h:'सुझाव और शिकायतें',p:'आपकी राय हमारे लिए महत्वपूर्ण है! कोई अच्छा सुझाव, सामने आई कोई समस्या या छोटी-सी बात हमें लिखें; हम हर संदेश पढ़ेंगे और जो हो सकेगा सुधारेंगे, इंशाअल्लाह।',nameLabel:'नाम (वैकल्पिक)',namePh:'जैसे: अहमद की माँ',typeLabel:'संदेश का प्रकार',suggestion:'सुझाव',complaint:'शिकायत',note:'टिप्पणी',msgLabel:'आपका संदेश',msgPh:'अपना सुझाव या समस्या यहाँ लिखें…',warn:'कृपया ईमेल, फ़ोन नंबर या बच्चों से जुड़ी कोई निजी जानकारी न लिखें।',send:'संदेश भेजें',sending:'भेजा जा रहा है…',copy:'संदेश कॉपी करें',copied:'संदेश कॉपी हो गया! इसे चिपकाकर किसी भी तरीके से भेज दें।',copyFail:'अपने-आप कॉपी नहीं हो पाया; कृपया अपने संदेश का पाठ चुनकर हाथ से कॉपी करें।',soon:'धन्यवाद! वेबसाइट से सीधे भेजने की सुविधा जल्द शुरू होगी, इंशाअल्लाह। आपका संदेश यहाँ जैसा लिखा था वैसा ही सुरक्षित है — “संदेश कॉपी करें” दबाकर पूरा संदेश कॉपी करें और किसी भी तरीके से भेज दें ताकि वह खो न जाए।',success:'आपका संदेश मिल गया, बहुत-बहुत धन्यवाद! हम इसे पढ़कर उस पर अमल करेंगे, इंशाअल्लाह।',fail:'माफ़ करें, संदेश नहीं भेजा जा सका। अपना इंटरनेट जाँचकर फिर कोशिश करें, या संदेश कॉपी करके किसी और तरीके से भेज दें; आपका पाठ यहाँ सुरक्षित है।',empty:'पहले अपना संदेश लिखें, फिर भेजें दबाएँ।',privacy:'एक सरल भेंट-गिनती जो केवल भेंटें गिनती है; बच्चों या आगंतुकों की कोई निजी निगरानी नहीं होती।',visits:'साइट की भेंटें',cardSub:'कोई अच्छा सुझाव या समस्या है? यहाँ हमें बताएँ — दबाएँ और संदेश लिखें'},
-   zh:{nav:'建议与投诉',h:'建议与投诉',p:'您的意见对我们很重要！把好想法、遇到的问题或小小的备注写给我们，我们会阅读每一条留言，并尽力改进，愿真主意欲。',nameLabel:'姓名（可选）',namePh:'例如：Ahmad 的妈妈',typeLabel:'留言类型',suggestion:'建议',complaint:'投诉',note:'备注',msgLabel:'您的留言',msgPh:'在这里写下您的建议或问题…',warn:'请不要填写电子邮箱、电话号码，或任何个人资料及儿童资料。',send:'发送留言',sending:'正在发送…',copy:'复制留言',copied:'留言已复制！粘贴后用任何方式发送都可以。',copyFail:'无法自动复制；请选中您的留言文字并手动复制。',soon:'谢谢您！网站直接发送功能即将开通，愿真主意欲。您的留言已原样保存在这里——点“复制留言”即可复制全文，用任何方式发送，以免丢失。',success:'您的留言已收到，非常感谢！我们会认真阅读并处理，愿真主意欲。',fail:'抱歉，留言未能发送。请检查网络后重试，或复制留言用其他方式发送；您的文字已保存在这里。',empty:'请先写下留言，再点发送。',privacy:'一个简单的访问计数器，只统计访问次数，不对儿童或访客做任何个人追踪。',visits:'网站访问量',cardSub:'有好想法或遇到问题？在这里告诉我们——点这里写留言'},
-   ko:{nav:'제안과 불만',h:'제안과 불만',p:'여러분의 의견이 소중합니다! 좋은 아이디어, 겪으신 문제, 작은 메모를 보내 주세요. 모든 메시지를 읽고 고칠 수 있는 것은 고치겠습니다, 인샤알라.',nameLabel:'이름 (선택)',namePh:'예: 아흐마드의 엄마',typeLabel:'메시지 종류',suggestion:'제안',complaint:'불만',note:'메모',msgLabel:'메시지',msgPh:'제안이나 문제를 여기에 써 주세요…',warn:'이메일, 전화번호, 어린이에 관한 어떤 개인정보도 쓰지 말아 주세요.',send:'메시지 보내기',sending:'보내는 중…',copy:'메시지 복사',copied:'메시지가 복사되었어요! 붙여넣어 편한 방법으로 보내세요.',copyFail:'자동 복사에 실패했어요. 메시지 글을 선택해 직접 복사해 주세요.',soon:'감사합니다! 웹사이트에서 바로 보내는 기능이 곧 열릴 예정입니다, 인샤알라. 메시지는 쓰신 그대로 여기에 보관되어 있으니, 잃어버리지 않도록 “메시지 복사”를 눌러 전체를 복사해 편한 방법으로 보내 주세요.',success:'메시지가 도착했어요, 정말 감사합니다! 읽고 반영하겠습니다, 인샤알라.',fail:'죄송합니다, 메시지를 보내지 못했어요. 인터넷 연결을 확인하고 다시 시도하시거나, 메시지를 복사해 다른 방법으로 보내 주세요. 글은 여기에 보관되어 있습니다.',empty:'먼저 메시지를 쓰고 보내기를 눌러 주세요.',privacy:'방문 수만 세는 간단한 카운터이며, 어린이나 방문자를 개인적으로 추적하지 않습니다.',visits:'사이트 방문 수',cardSub:'좋은 아이디어나 문제가 있나요? 여기에 알려 주세요 — 눌러서 메시지를 쓰세요'}
+  var TXT = {
+   ar:{visits:'عدد الزوار وبلدانهم',privacy:'عدّاد بسيط يعدّ الزوار وبلدانهم فقط، مرة واحدة يوميًا لكل زائر، دون كوكيز أو أي تتبّع شخصي للأطفال أو الزوار.'},
+   en:{visits:'Visitors & their countries',privacy:'A simple counter that only counts visitors and their countries, once a day per visitor, with no cookies and no personal tracking of children or visitors.'},
+   fr:{visits:'Visiteurs et leurs pays',privacy:'Un compteur simple qui compte seulement les visiteurs et leurs pays, une fois par jour par visiteur, sans cookies ni suivi personnel des enfants ou des visiteurs.'},
+   tr:{visits:'Ziyaretçiler ve ülkeleri',privacy:'Yalnızca ziyaretçileri ve ülkelerini, ziyaretçi başına günde bir kez sayan basit bir sayaç; çerez ya da çocuklar veya ziyaretçiler için kişisel takip yoktur.'},
+   hi:{visits:'आगंतुक और उनके देश',privacy:'एक सरल काउंटर जो केवल आगंतुकों और उनके देशों को गिनता है, प्रति आगंतुक दिन में एक बार, बिना कुकीज़ और बच्चों या आगंतुकों की किसी निजी निगरानी के।'},
+   zh:{visits:'访客及其国家',privacy:'一个简单的计数器，只统计访客及其国家，每位访客每天一次，无 Cookie，也不追踪儿童或访客的个人信息。'},
+   ko:{visits:'방문자와 국가',privacy:'방문자와 그 국가만 하루에 한 번씩 세는 간단한 카운터이며, 쿠키 없이 어린이나 방문자를 개인적으로 추적하지 않습니다.'}
   };
-  function lang(){ var l = document.documentElement.lang; return FB[l] ? l : 'ar'; }
-  function t(){ return FB[lang()]; }
-  var form = document.getElementById('fbForm');
-  var nameEl = document.getElementById('fbName');
-  var msgEl = document.getElementById('fbMsg');
-  var honeyEl = document.getElementById('fbHoney');
-  var sendBtn = document.getElementById('fbSend');
-  var copyBtn = document.getElementById('fbCopy');
-  var statusEl = document.getElementById('fbStatus');
-  var typeBtns = form ? form.querySelectorAll('[data-fb-type]') : [];
-  var fbType = 'suggestion', sending = false, lastStatus = null, badgeImg = null;
-  function showStatus(kind, key){
-    lastStatus = {kind: kind, key: key};
-    statusEl.className = 'fb-status ' + kind;
-    statusEl.textContent = t()[key] || '';
-    statusEl.hidden = false;
-  }
+  var counterImg = null;
   function render(){
-    var u = t(), i, nodes;
-    nodes = document.querySelectorAll('[data-fb]');
-    for(i = 0; i < nodes.length; i++){
-      var k = nodes[i].getAttribute('data-fb');
+    var l = document.documentElement.lang;
+    var u = TXT[l] || TXT.ar;
+    var nodes = document.querySelectorAll('[data-visit]');
+    for(var i = 0; i < nodes.length; i++){
+      var k = nodes[i].getAttribute('data-visit');
       if(u[k] != null) nodes[i].textContent = u[k];
     }
-    nodes = document.querySelectorAll('[data-fb-ph]');
-    for(i = 0; i < nodes.length; i++){
-      var pk = nodes[i].getAttribute('data-fb-ph');
-      if(u[pk] != null) nodes[i].setAttribute('placeholder', u[pk]);
-    }
-    nodes = document.querySelectorAll('[data-fb-aria]');
-    for(i = 0; i < nodes.length; i++){
-      var ak = nodes[i].getAttribute('data-fb-aria');
-      if(u[ak] != null) nodes[i].setAttribute('aria-label', u[ak]);
-    }
-    if(sending && sendBtn) sendBtn.textContent = u.sending;
-    if(lastStatus && statusEl && !statusEl.hidden) statusEl.textContent = u[lastStatus.key] || '';
-    if(badgeImg) badgeImg.alt = u.visits;
-  }
-  function compose(){
-    var u = t();
-    var lines = [u.typeLabel + ': ' + u[fbType]];
-    var name = nameEl.value.trim();
-    if(name) lines.push(u.nameLabel.replace(/\s*[(（][^)）]*[)）]\s*/g, '') + ': ' + name);
-    lines.push(u.msgLabel + ': ' + msgEl.value.trim());
-    return lines.join('\n');
-  }
-  function copyText(text, done){
-    function fallback(){
-      var ta = document.createElement('textarea');
-      ta.value = text; ta.setAttribute('readonly', '');
-      ta.style.position = 'fixed'; ta.style.opacity = '0';
-      document.body.appendChild(ta); ta.select();
-      var ok = false;
-      try{ ok = document.execCommand('copy'); }catch(e){}
-      document.body.removeChild(ta); done(ok);
-    }
-    if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(text).then(function(){ done(true); }, fallback);
-    } else fallback();
-  }
-  if(form){
-    for(var i = 0; i < typeBtns.length; i++){
-      typeBtns[i].addEventListener('click', function(){
-        fbType = this.getAttribute('data-fb-type');
-        for(var j = 0; j < typeBtns.length; j++)
-          typeBtns[j].setAttribute('aria-pressed', typeBtns[j] === this ? 'true' : 'false');
-      });
-    }
-    copyBtn.addEventListener('click', function(){
-      if(!msgEl.value.trim()){ showStatus('err', 'empty'); msgEl.focus(); return; }
-      copyText(compose(), function(ok){ showStatus(ok ? 'ok' : 'err', ok ? 'copied' : 'copyFail'); });
-    });
-    form.addEventListener('submit', function(e){
-      e.preventDefault();
-      if(sending) return;
-      if(honeyEl.value){ showStatus('ok', 'success'); return; }
-      if(!msgEl.value.trim()){ showStatus('err', 'empty'); msgEl.focus(); return; }
-      var email = String(CFG.feedbackEmail || '').trim();
-      if(!email){ showStatus('info', 'soon'); return; }
-      sending = true; sendBtn.disabled = true; sendBtn.textContent = t().sending;
-      fetch('https://formsubmit.co/ajax/' + encodeURIComponent(email), {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
-        body: JSON.stringify({
-          _subject: '[Ahmad & Maryam] ' + t()[fbType],
-          _template: 'table', _captcha: 'false', _honey: honeyEl.value,
-          type: t()[fbType] + ' (' + fbType + ')',
-          name: nameEl.value.trim() || '-',
-          message: msgEl.value.trim(),
-          language: lang()
-        })
-      }).then(function(res){
-        return res.json().catch(function(){ return {}; }).then(function(data){
-          if(res.ok && String(data.success) !== 'false'){
-            showStatus('ok', 'success'); msgEl.value = ''; nameEl.value = '';
-          } else showStatus('err', 'fail');
-        });
-      }).catch(function(){ showStatus('err', 'fail'); }).then(function(){
-        sending = false; sendBtn.disabled = false; sendBtn.textContent = t().send;
-      });
-    });
+    if(counterImg) counterImg.alt = u.visits;
   }
   var langSelect = document.getElementById('langSelect');
   if(langSelect) langSelect.addEventListener('change', function(){ setTimeout(render, 0); });
   render();
-  /* visit counter badge: only on the real site, lazy, silent on failure */
   if(ON_SITE){
-    var loadBadge = function(){
-      var holder = document.getElementById('visitBadge');
-      if(!holder) return;
+    var loadCounter = function(){
+      var holder = document.getElementById('countryCounter');
+      if(!holder || counterImg) return;
+      var link = document.createElement('a');
+      link.href = 'https://measuremy.site/tools/visitor-counter?counter=neVyzBKzbU';
+      link.target = '_blank';
+      link.rel = 'noopener';
       var img = new Image();
-      img.decoding = 'async'; img.alt = t().visits;
-      img.onload = function(){ badgeImg = img; holder.appendChild(img); holder.hidden = false; var bar = document.getElementById('visitBar'); if(bar) bar.hidden = false; };
+      img.decoding = 'async';
+      img.width = 220;
+      var l = document.documentElement.lang;
+      img.alt = (TXT[l] || TXT.ar).visits;
+      img.onload = function(){ counterImg = img; link.appendChild(img); holder.appendChild(link); holder.hidden = false; };
       img.onerror = function(){ holder.hidden = true; };
-      img.src = 'https://hitscounter.dev/api/hit?url=' +
-        encodeURIComponent('https://raljalees7-afk.github.io/ahmad-maryam-stories/') +
-        '&label=Visitors&icon=heart-fill&color=%230e7a63';
+      var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      img.src = 'https://measuremy.site/counter/neVyzBKzbU.svg?rows=10' + (dark ? '&theme=dark' : '');
     };
-    if(window.requestIdleCallback) requestIdleCallback(loadBadge, {timeout: 3000});
-    else setTimeout(loadBadge, 1200);
-    /* GoatCounter (free, no cookies): loads only when a code is configured */
-    var code = String(CFG.goatcounterCode || '').trim();
-    if(/^[a-z0-9-]+$/i.test(code)){
-      var gc = document.createElement('script');
-      gc.async = true; gc.src = 'https://gc.zgo.at/count.js';
-      gc.setAttribute('data-goatcounter', 'https://' + code + '.goatcounter.com/count');
-      document.body.appendChild(gc);
-    }
+    if(window.requestIdleCallback) requestIdleCallback(loadCounter, {timeout: 3000});
+    else setTimeout(loadCounter, 1200);
   }
 })();
 </script>
