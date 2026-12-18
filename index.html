@@ -365,6 +365,41 @@
     .big-glyph{width:140px;height:160px;font-size:5rem}
     .scene img{height:220px}
   }
+
+  /* coloring tools: brushes & pens */
+  .color-canvas{position:relative}
+  .draw-overlay{position:absolute;top:14px;left:14px;width:calc(100% - 28px);aspect-ratio:4/3;border-radius:18px;touch-action:none;pointer-events:none}
+  .draw-overlay.active{pointer-events:auto;cursor:crosshair}
+  .tool-box-h{margin:0 0 10px;font-size:1.2rem}
+  .tool-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+  .tool-btn{border:2px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:16px;padding:9px 2px 7px;display:flex;flex-direction:column;align-items:center;gap:3px;font-weight:800;font-size:.8rem;line-height:1.25;min-height:64px}
+  .tool-btn svg{width:26px;height:26px}
+  .tool-btn[aria-pressed="true"]{border-color:var(--teal);background:var(--mint);color:var(--teal-deep);transform:translateY(-2px)}
+  .size-row{display:flex;align-items:center;gap:9px;margin-bottom:14px;flex-wrap:wrap}
+  .size-row .size-label{font-weight:800;color:var(--muted);font-size:.92rem}
+  .size-btn{border:2px solid var(--line);background:var(--surface2);border-radius:50%;display:grid;place-items:center;padding:0;min-height:44px;width:44px}
+  .size-btn i{background:var(--ink);border-radius:50%;display:block}
+  .size-btn[aria-pressed="true"]{border-color:var(--teal);background:var(--mint)}
+  .current-color{display:inline-flex;align-items:center;gap:8px;font-weight:800;margin-inline-start:auto}
+  .current-color i{width:30px;height:30px;border-radius:50%;border:3px solid var(--line);display:block}
+  @media (max-width:560px){.tool-grid{grid-template-columns:repeat(4,1fr)}.tool-btn{font-size:.74rem}}
+  /* learn: languages, colors, shapes */
+  .learn-lang{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+  .learn-lang .ll-label{font-weight:800;color:var(--muted)}
+  .lang-chip{border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:9px 18px;font-weight:800;font-size:1rem}
+  .lang-chip[aria-pressed="true"]{background:var(--pink);border-color:var(--pink);color:#fff}
+  .letter-card .lower{color:var(--pink);font-size:1.25rem}
+  .color-card .big-dot{width:52px;height:52px;border-radius:50%;border:3px solid var(--line);display:block;margin:2px auto 8px}
+  .shape-card svg{width:56px;height:56px;display:block;margin:2px auto 8px}
+  .names-list{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+  .name-row{display:flex;align-items:center;gap:12px;background:var(--surface2);border-radius:16px;padding:8px 14px}
+  .name-row .nl{font-weight:800;color:var(--muted);min-width:86px;font-size:.92rem}
+  .name-row .nw{font-family:"Baloo Bhaijaan 2";font-weight:800;font-size:1.3rem;flex:1}
+  .name-row button{border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:7px 16px;font-weight:800;min-height:44px}
+  .big-swatch{width:170px;height:190px;border-radius:24px;border:3px solid var(--line);display:grid;place-items:center;font-size:3.4rem}
+  .big-shape{background:var(--surface2);border-radius:24px;width:170px;height:190px;display:grid;place-items:center}
+  .big-shape svg{width:128px;height:128px}
+  .color-with-btn{border:0;background:var(--pink);color:#fff;border-radius:999px;padding:13px 26px;font-weight:800;font-size:1.02rem}
 </style>
 </head>
 <body>
@@ -473,7 +508,10 @@
       <div class="color-stage">
         <div class="color-canvas" id="colorCanvas" aria-label="Coloring page"></div>
         <div class="color-tools">
-          <h3 data-i18n="chooseColor">اختر لونك ثم المس أي جزء من الصورة</h3>
+          <h3 class="tool-box-h" data-i18n="toolBoxH">علبة الألوان: فرش وأقلام</h3>
+          <div class="tool-grid" id="toolGrid" role="group" aria-label="Coloring tools"></div>
+          <div class="size-row" id="sizeRow" role="group" aria-label="Brush size"></div>
+          <h3 data-i18n="chooseColor">اختر أداة ولونًا ثم لوّن</h3>
           <div class="palette" id="palette"></div>
           <div class="tool-row">
             <button type="button" id="undoColor" data-i18n="undo">تراجع</button>
@@ -527,6 +565,7 @@
         <h2 data-i18n="learnH">نتعلّم الحروف والأرقام</h2>
         <p data-i18n="learnP"></p>
       </div>
+      <div class="learn-lang" id="learnLang" role="group" aria-label="Learning language"></div>
       <div class="filters" id="learnTabs" role="group" aria-label="Learn"></div>
       <div id="learnBody"></div>
     </div>
@@ -3209,6 +3248,51 @@ document.addEventListener('click', function(e){
   if(th) th.textContent = ui().reactThanks;
 });
 
+
+/* brushes, pens, colors & shapes in Arabic, English, French and Turkish */
+Object.assign(UI.ar,{navLearn:'الحروف والألوان',toolBoxH:'علبة الألوان: فرش وأقلام',chooseColor:'اختر أداة ولونًا ثم لوّن',
+ toolFill:'دلو التلوين',toolBrush:'فرشاة',toolPencil:'قلم رصاص ملوّن',toolMarker:'فلوماستر',toolCrayon:'قلم شمعي',toolGlitter:'قلم لامع',toolEraser:'ممحاة',
+ brushSize:'حجم الفرشاة',sizeSmall:'صغيرة',sizeMed:'متوسطة',sizeLarge:'كبيرة',
+ learnH:'نتعلّم الحروف والأرقام والألوان والأشكال',
+ learnP:'العب وتعلّم مع أحمد ومريم بالعربية والإنجليزية والفرنسية والتركية: اختر لغة التعلّم، ثم الحروف والأرقام والألوان والأشكال، والمس أي بطاقة لتسمع اسمها وتنطقها معنا.',
+ tabColors:'الألوان',tabShapes:'الأشكال',learnLangH:'لغة التعلّم:',colorWithIt:'لوّن بهذا اللون',namesH:'الاسم بكل لغة — المس لتسمعه'});
+Object.assign(UI.en,{navLearn:'Letters & Colors',toolBoxH:'Color box: brushes & pens',chooseColor:'Pick a tool and a color, then color',
+ toolFill:'Fill bucket',toolBrush:'Brush',toolPencil:'Colored pencil',toolMarker:'Marker',toolCrayon:'Crayon',toolGlitter:'Glitter pen',toolEraser:'Eraser',
+ brushSize:'Brush size',sizeSmall:'Small',sizeMed:'Medium',sizeLarge:'Large',
+ learnH:'Learn Letters, Numbers, Colors & Shapes',
+ learnP:'Play and learn with Ahmad & Maryam in Arabic, English, French and Turkish: choose a learning language, then explore letters, numbers, colors and shapes. Tap any card to hear its name.',
+ tabColors:'Colors',tabShapes:'Shapes',learnLangH:'Learning language:',colorWithIt:'Color with this color',namesH:'Its name in every language — tap to hear it'});
+Object.assign(UI.fr,{navLearn:'Lettres et couleurs',toolBoxH:'Boîte de couleurs : pinceaux et crayons',chooseColor:'Choisis un outil et une couleur, puis colorie',
+ toolFill:'Pot de peinture',toolBrush:'Pinceau',toolPencil:'Crayon de couleur',toolMarker:'Feutre',toolCrayon:'Crayon de cire',toolGlitter:'Stylo pailleté',toolEraser:'Gomme',
+ brushSize:'Taille du pinceau',sizeSmall:'Petit',sizeMed:'Moyen',sizeLarge:'Grand',
+ learnH:'Apprendre lettres, chiffres, couleurs et formes',
+ learnP:'Joue et apprends avec Ahmad et Maryam en arabe, anglais, français et turc : choisis une langue, puis découvre les lettres, les chiffres, les couleurs et les formes. Touche une carte pour entendre son nom.',
+ tabColors:'Couleurs',tabShapes:'Formes',learnLangH:'Langue d’apprentissage :',colorWithIt:'Colorier avec cette couleur',namesH:'Son nom dans chaque langue — touche pour l’entendre'});
+Object.assign(UI.tr,{navLearn:'Harfler ve Renkler',toolBoxH:'Boya kutusu: fırçalar ve kalemler',chooseColor:'Bir araç ve renk seç, sonra boya',
+ toolFill:'Boya kovası',toolBrush:'Fırça',toolPencil:'Kuru boya kalemi',toolMarker:'Keçeli kalem',toolCrayon:'Pastel boya',toolGlitter:'Simli kalem',toolEraser:'Silgi',
+ brushSize:'Fırça boyutu',sizeSmall:'Küçük',sizeMed:'Orta',sizeLarge:'Büyük',
+ learnH:'Harfleri, Sayıları, Renkleri ve Şekilleri Öğrenelim',
+ learnP:'Ahmad ve Meryem ile Arapça, İngilizce, Fransızca ve Türkçe oyun oynayarak öğren: bir öğrenme dili seç, sonra harfleri, sayıları, renkleri ve şekilleri keşfet. Adını duymak için bir karta dokun.',
+ tabColors:'Renkler',tabShapes:'Şekiller',learnLangH:'Öğrenme dili:',colorWithIt:'Bu renkle boya',namesH:'Her dilde adı — duymak için dokun'});
+Object.assign(UI.hi,{toolBoxH:'रंगों का डिब्बा: ब्रश और कलम',chooseColor:'औज़ार और रंग चुनो, फिर रंग भरो',
+ toolFill:'रंग की बाल्टी',toolBrush:'ब्रश',toolPencil:'रंगीन पेंसिल',toolMarker:'मार्कर',toolCrayon:'मोम रंग',toolGlitter:'चमकदार कलम',toolEraser:'रबर',
+ brushSize:'ब्रश का आकार',sizeSmall:'छोटा',sizeMed:'मध्यम',sizeLarge:'बड़ा',
+ learnH:'अक्षर, अंक, रंग और आकार सीखें',
+ learnP:'अहमद और मरियम के साथ अरबी, अंग्रेज़ी, फ़्रेंच और तुर्की में खेलो और सीखो: सीखने की भाषा चुनो, फिर अक्षर, अंक, रंग और आकार देखो। नाम सुनने के लिए किसी कार्ड को छुओ।',
+ tabColors:'रंग',tabShapes:'आकार',learnLangH:'सीखने की भाषा:',colorWithIt:'इस रंग से रंग भरो',namesH:'हर भाषा में इसका नाम — सुनने के लिए छुओ'});
+Object.assign(UI.zh,{toolBoxH:'彩笔盒：画笔和彩笔',chooseColor:'选一个工具和颜色，然后涂色',
+ toolFill:'油漆桶',toolBrush:'画笔',toolPencil:'彩色铅笔',toolMarker:'记号笔',toolCrayon:'蜡笔',toolGlitter:'闪光笔',toolEraser:'橡皮',
+ brushSize:'画笔大小',sizeSmall:'小',sizeMed:'中',sizeLarge:'大',
+ learnH:'学习字母、数字、颜色和形状',
+ learnP:'和艾哈迈德、玛丽亚姆一起用阿拉伯语、英语、法语和土耳其语玩耍学习：选择学习语言，然后探索字母、数字、颜色和形状。点任意卡片听它的名字。',
+ tabColors:'颜色',tabShapes:'形状',learnLangH:'学习语言：',colorWithIt:'用这个颜色涂色',namesH:'它在每种语言中的名字——点一点听一听'});
+Object.assign(UI.ko,{toolBoxH:'색연필 상자: 붓과 펜',chooseColor:'도구와 색을 골라 색칠해 보세요',
+ toolFill:'물감 통',toolBrush:'붓',toolPencil:'색연필',toolMarker:'마커',toolCrayon:'크레용',toolGlitter:'반짝이 펜',toolEraser:'지우개',
+ brushSize:'붓 크기',sizeSmall:'작게',sizeMed:'보통',sizeLarge:'크게',
+ learnH:'글자, 숫자, 색깔과 모양 배우기',
+ learnP:'아흐마드, 마리암과 함께 아랍어, 영어, 프랑스어, 터키어로 놀며 배워요: 학습 언어를 고르고 글자, 숫자, 색깔, 모양을 탐험하세요. 카드를 누르면 이름을 들을 수 있어요.',
+ tabColors:'색깔',tabShapes:'모양',learnLangH:'학습 언어:',colorWithIt:'이 색으로 색칠하기',namesH:'모든 언어의 이름 — 눌러서 들어 보세요'});
+
 /* ---------- coloring books ---------- */
 var COLOR_PAGES = [
  {id:'heroes', title:'أحمد ومريم والهلال', svg:
@@ -3349,12 +3433,23 @@ BOOK_I18N.tr = {book1:['Ahmad ve Meryem Boyama Kitabı 1','Küçükler için bü
  book2:['Ahmad ve Meryem Maceraları Kitabı','Küçük tren ve koyunlar, kaplumbağalı deniz teknesi — kuru ve pastel boyalar için geniş alanlar.'],
  book3:['Işık ve Huzur Boyama Kitabı','Cami ve yıldızlar, çanlı orman hayvanları — uyku öncesi, bayram ve Ramazan için sakin sayfalar.']};
 var PALETTE = [
- ['#f2c29b','بشرة دافئة'],['#c68642','بشرة أغمق'],['#3b2a20','شعر بني'],['#e86a92','وردي مريم'],
- ['#f28bab','وردي فاتح'],['#3ec9a7','أخضر أحمد'],['#0e7a63','أخضر غامق'],['#5aa469','أخضر ورق'],
- ['#3d9bc4','أزرق سماء'],['#274c77','أزرق ليلي'],['#f4b63f','أصفر شمس'],['#f07f3c','برتقالي'],
- ['#d64545','أحمر'],['#7c6bb3','بنفسجي'],['#8a5a30','بني خشب'],['#9aa5a1','رمادي'],['#ffffff','أبيض']
+ ['#d64545','أحمر'],['#f07f3c','برتقالي'],['#f4b63f','أصفر'],['#ffe066','أصفر فاتح'],
+ ['#5aa469','أخضر ورق'],['#3ec9a7','أخضر أحمد'],['#0e7a63','أخضر غامق'],['#2bb3a3','فيروزي'],
+ ['#7ec8e3','سماوي'],['#3d9bc4','أزرق سماء'],['#274c77','أزرق ليلي'],['#7c6bb3','بنفسجي'],
+ ['#b8a9e0','بنفسجي فاتح'],['#e86a92','وردي مريم'],['#f28bab','وردي فاتح'],['#f2c29b','بشرة دافئة'],
+ ['#c68642','بشرة أغمق'],['#8a5a30','بني خشب'],['#3b2a20','شعر بني'],['#d9a441','ذهبي'],
+ ['#9aa5a1','رمادي'],['#2b2b2b','أسود'],['#ffffff','أبيض']
 ];
-var colorState = {page:'heroes', color:'#e86a92', undo:[]};
+var COLOR_TOOLS = [
+ {id:'fill', icon:'<path d="M5 11l7-7 7 7-1.6 7.2a2 2 0 0 1-2 1.6H8.6a2 2 0 0 1-2-1.6L5 11z"/><path d="M12 21.5c1.2-1.4 2-2.4 2-3.5a2 2 0 1 0-4 0c0 1.1.8 2.1 2 3.5z"/>'},
+ {id:'brush', icon:'<path d="M14.5 12.5 20 7a2.1 2.1 0 0 0-3-3l-5.5 5.5"/><path d="M11 11l2 2-1.6 1.6a4.5 4.5 0 0 1-3.2 1.3H5v3.1c0 .6.5 1 1 1h3.1c1.2 0 2.4-.5 3.3-1.3L14 16.5"/>'},
+ {id:'pencil', icon:'<path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1z"/><path d="M14.5 6.5l3 3"/>'},
+ {id:'marker', icon:'<path d="M5 19l-1.2 2.2L6 20l11.5-11.5-3-3L3 17l2 2z" transform="translate(1.5 -1)"/><path d="M13.5 6.5l3 3"/><path d="M3 21h18"/>'},
+ {id:'crayon', icon:'<path d="M8 21l-1-5L15.5 4l4.5 4.5L11.5 17l-3.5 4z"/><path d="M13.5 6l4.5 4.5M7.6 13.4l3 3"/>'},
+ {id:'glitter', icon:'<path d="M12 3l1.7 4.8L18.5 9.5l-4.8 1.7L12 16l-1.7-4.8L5.5 9.5l4.8-1.7L12 3z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15zM5 16l.6 1.6L7.2 18.2l-1.6.6L5 20.4l-.6-1.6L2.8 18.2l1.6-.6L5 16z"/>'},
+ {id:'eraser', icon:'<path d="M7 21h13"/><path d="M5.5 15.5 15 6a2.1 2.1 0 0 1 3 0l2 2a2.1 2.1 0 0 1 0 3l-7.5 7.5H8l-2.5-3z"/>'}
+];
+var colorState = {page:'heroes', color:'#e86a92', undo:[], tool:'brush', size:1, fills:{}, drawings:{}};
 function pageById(id){ for(var i=0;i<COLOR_PAGES.length;i++) if(COLOR_PAGES[i].id===id) return COLOR_PAGES[i]; return COLOR_PAGES[0]; }
 function renderColoring(){
   var u = ui();
@@ -3369,10 +3464,113 @@ function renderColoring(){
   document.getElementById('pageTabs').innerHTML = COLOR_PAGES.map(function(p,i){
     return '<button type="button" class="chip" data-color-page="'+p.id+'" aria-pressed="'+(p.id===colorState.page)+'">'+esc(u.pageLabel)+' '+(i+1)+': '+esc(p.title)+'</button>';
   }).join('');
-  document.getElementById('colorCanvas').innerHTML = pageById(colorState.page).svg;
+  var canvasBox = document.getElementById('colorCanvas');
+  canvasBox.innerHTML = pageById(colorState.page).svg
+    + '<canvas class="draw-overlay" id="drawCanvas" width="1200" height="900" aria-label="Drawing layer"></canvas>';
+  var savedFills = colorState.fills[colorState.page] || {};
+  var fillEls = canvasBox.querySelectorAll('.fill');
+  fillEls.forEach(function(el,i){ if(savedFills[i]) el.setAttribute('fill', savedFills[i]); });
+  var overlay = document.getElementById('drawCanvas');
+  overlay.classList.toggle('active', colorState.tool !== 'fill');
+  if(colorState.drawings[colorState.page]){
+    var img = new Image();
+    img.onload = function(){ overlay.getContext('2d').drawImage(img,0,0,1200,900); };
+    img.src = colorState.drawings[colorState.page];
+  }
+  initDrawOverlay(overlay);
+  renderColorTools();
   document.getElementById('palette').innerHTML = PALETTE.map(function(c){
     return '<button type="button" class="swatch" data-swatch="'+c[0]+'" title="'+esc(c[1])+'" aria-label="'+esc(c[1])+'" aria-pressed="'+(c[0]===colorState.color)+'" style="background:'+c[0]+'"></button>';
   }).join('');
+}
+function renderColorTools(){
+  var u = ui();
+  var labels = {fill:u.toolFill,brush:u.toolBrush,pencil:u.toolPencil,marker:u.toolMarker,crayon:u.toolCrayon,glitter:u.toolGlitter,eraser:u.toolEraser};
+  document.getElementById('toolGrid').innerHTML = COLOR_TOOLS.map(function(t){
+    return '<button type="button" class="tool-btn" data-color-tool="'+t.id+'" aria-pressed="'+(colorState.tool===t.id)+'">'
+      + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+t.icon+'</svg>'
+      + '<span>'+esc(labels[t.id]||t.id)+'</span></button>';
+  }).join('');
+  var sizes = [[0.55,u.sizeSmall,7],[1,u.sizeMed,12],[1.8,u.sizeLarge,19]];
+  document.getElementById('sizeRow').innerHTML = '<span class="size-label">'+esc(u.brushSize)+'</span>'
+    + sizes.map(function(sz){
+        return '<button type="button" class="size-btn" data-brush-size="'+sz[0]+'" aria-label="'+esc(sz[1])+'" aria-pressed="'+(colorState.size===sz[0])+'"><i style="width:'+sz[2]+'px;height:'+sz[2]+'px"></i></button>';
+      }).join('')
+    + '<span class="current-color"><i style="background:'+colorState.color+'"></i></span>';
+}
+function saveDrawing(){
+  var overlay = document.getElementById('drawCanvas');
+  if(overlay) colorState.drawings[colorState.page] = overlay.toDataURL();
+}
+function initDrawOverlay(canvas){
+  if(!canvas) return;
+  var ctx = canvas.getContext('2d');
+  var drawing = false, last = null;
+  function pos(e){
+    var r = canvas.getBoundingClientRect();
+    return {x:(e.clientX-r.left)*(canvas.width/r.width), y:(e.clientY-r.top)*(canvas.height/r.height)};
+  }
+  function strokeStyle(){
+    var tool = colorState.tool, size = colorState.size;
+    var conf = {brush:{w:13,a:.96},pencil:{w:4.5,a:.92},marker:{w:26,a:.42},crayon:{w:15,a:.55},glitter:{w:7,a:.95},eraser:{w:30,a:1}}[tool] || {w:10,a:1};
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.lineWidth = conf.w * size;
+    ctx.globalAlpha = conf.a;
+    ctx.globalCompositeOperation = tool === 'eraser' ? 'destination-out' : 'source-over';
+    ctx.strokeStyle = colorState.color;
+    ctx.fillStyle = colorState.color;
+  }
+  function drawSegment(a,b){
+    strokeStyle();
+    if(colorState.tool === 'crayon'){
+      for(var i=0;i<5;i++){
+        ctx.globalAlpha = .22;
+        ctx.lineWidth = 13 * colorState.size;
+        var ox = (Math.random()-.5)*9, oy = (Math.random()-.5)*9;
+        ctx.beginPath(); ctx.moveTo(a.x+ox,a.y+oy); ctx.lineTo(b.x+ox,b.y+oy); ctx.stroke();
+      }
+    } else if(colorState.tool === 'glitter'){
+      ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
+      var sparkle = ['#ffffff','#f4b63f',colorState.color];
+      for(var j=0;j<7;j++){
+        ctx.globalAlpha = .95;
+        ctx.fillStyle = sparkle[j % sparkle.length];
+        var px = b.x + (Math.random()-.5)*34*colorState.size;
+        var py = b.y + (Math.random()-.5)*34*colorState.size;
+        var r = 2.5 + Math.random()*4.5;
+        ctx.beginPath();
+        ctx.moveTo(px,py-r*2); ctx.lineTo(px+r*.55,py-r*.55); ctx.lineTo(px+r*2,py); ctx.lineTo(px+r*.55,py+r*.55);
+        ctx.lineTo(px,py+r*2); ctx.lineTo(px-r*.55,py+r*.55); ctx.lineTo(px-r*2,py); ctx.lineTo(px-r*.55,py-r*.55);
+        ctx.closePath(); ctx.fill();
+      }
+    } else {
+      ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
+    }
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  }
+  canvas.addEventListener('pointerdown', function(e){
+    if(colorState.tool === 'fill') return;
+    e.preventDefault();
+    canvas.setPointerCapture(e.pointerId);
+    colorState.undo.push({type:'draw', page:colorState.page, prev:colorState.drawings[colorState.page] || null});
+    if(colorState.undo.length > 40) colorState.undo.shift();
+    drawing = true; last = pos(e);
+    drawSegment(last, {x:last.x+0.1, y:last.y+0.1});
+  });
+  canvas.addEventListener('pointermove', function(e){
+    if(!drawing) return;
+    e.preventDefault();
+    var p = pos(e);
+    drawSegment(last, p);
+    last = p;
+  });
+  function endStroke(){
+    if(!drawing) return;
+    drawing = false;
+    saveDrawing();
+  }
+  canvas.addEventListener('pointerup', endStroke);
+  canvas.addEventListener('pointercancel', endStroke);
 }
 function downloadBlob(blob, name){
   var a = document.createElement('a');
@@ -3395,7 +3593,7 @@ document.addEventListener('click', function(e){
   var ob = t.closest('[data-open-book]');
   if(ob){
     var b = COLOR_BOOKS.filter(function(x){return x.id===ob.getAttribute('data-open-book');})[0];
-    if(b){ colorState.page = b.pages[0]; colorState.undo = []; renderColoring();
+    if(b){ saveDrawing(); colorState.page = b.pages[0]; renderColoring();
       document.getElementById('colorCanvas').scrollIntoView({behavior:'smooth',block:'center'}); }
     return;
   }
@@ -3406,12 +3604,37 @@ document.addEventListener('click', function(e){
     return;
   }
   var cp = t.closest('[data-color-page]');
-  if(cp){ colorState.page = cp.getAttribute('data-color-page'); colorState.undo = []; renderColoring(); return; }
+  if(cp){ saveDrawing(); colorState.page = cp.getAttribute('data-color-page'); renderColoring(); return; }
+  var ct = t.closest('[data-color-tool]');
+  if(ct){
+    saveDrawing();
+    colorState.tool = ct.getAttribute('data-color-tool');
+    renderColorTools();
+    var ov = document.getElementById('drawCanvas');
+    if(ov) ov.classList.toggle('active', colorState.tool !== 'fill');
+    return;
+  }
+  var bs = t.closest('[data-brush-size]');
+  if(bs){ colorState.size = parseFloat(bs.getAttribute('data-brush-size')); renderColorTools(); return; }
   var sw = t.closest('[data-swatch]');
-  if(sw){ colorState.color = sw.getAttribute('data-swatch'); renderColoringPalette(); return; }
+  if(sw){
+    colorState.color = sw.getAttribute('data-swatch');
+    if(colorState.tool === 'eraser'){
+      colorState.tool = 'brush';
+      var ov2 = document.getElementById('drawCanvas');
+      if(ov2) ov2.classList.add('active');
+    }
+    renderColoringPalette(); renderColorTools();
+    return;
+  }
   var fill = t.closest('#colorCanvas .fill');
   if(fill){
-    colorState.undo.push({el:fill, prev:fill.getAttribute('fill')});
+    var fillEls = document.querySelectorAll('#colorCanvas .fill');
+    var idx = Array.prototype.indexOf.call(fillEls, fill);
+    if(!colorState.fills[colorState.page]) colorState.fills[colorState.page] = {};
+    colorState.undo.push({type:'fill', page:colorState.page, idx:idx, prev:colorState.fills[colorState.page][idx] || null});
+    if(colorState.undo.length > 40) colorState.undo.shift();
+    colorState.fills[colorState.page][idx] = colorState.color;
     fill.setAttribute('fill', colorState.color);
     return;
   }
@@ -3422,21 +3645,66 @@ function renderColoringPalette(){
 }
 document.getElementById('undoColor').addEventListener('click', function(){
   var last = colorState.undo.pop();
-  if(last) last.el.setAttribute('fill', last.prev);
+  if(!last) return;
+  if(last.type === 'fill'){
+    if(!colorState.fills[last.page]) colorState.fills[last.page] = {};
+    if(last.prev) colorState.fills[last.page][last.idx] = last.prev;
+    else delete colorState.fills[last.page][last.idx];
+    if(last.page === colorState.page){
+      var els = document.querySelectorAll('#colorCanvas .fill');
+      if(els[last.idx]) els[last.idx].setAttribute('fill', last.prev || '#ffffff');
+    }
+  } else if(last.type === 'draw'){
+    if(last.prev) colorState.drawings[last.page] = last.prev;
+    else delete colorState.drawings[last.page];
+    if(last.page === colorState.page) renderColoring();
+  }
 });
 document.getElementById('eraserColor').addEventListener('click', function(){
-  colorState.color = '#ffffff'; renderColoringPalette();
+  saveDrawing();
+  colorState.tool = 'eraser';
+  renderColorTools();
+  var ov = document.getElementById('drawCanvas');
+  if(ov) ov.classList.add('active');
+  document.getElementById('colorCanvas').scrollIntoView({behavior:'smooth',block:'center'});
 });
 document.getElementById('resetColor').addEventListener('click', function(){
-  colorState.undo = []; renderColoring();
+  delete colorState.fills[colorState.page];
+  delete colorState.drawings[colorState.page];
+  colorState.undo = colorState.undo.filter(function(u){ return u.page !== colorState.page; });
+  renderColoring();
 });
 document.getElementById('downloadPage').addEventListener('click', function(){
   var svg = document.querySelector('#colorCanvas svg');
   if(!svg) return;
+  saveDrawing();
   var clone = svg.cloneNode(true);
   clone.setAttribute('width','1240'); clone.setAttribute('height','930');
-  downloadBlob(new Blob([new XMLSerializer().serializeToString(clone)],{type:'image/svg+xml;charset=utf-8'}),
-    'ahmad-maryam-coloring-'+colorState.page+'.svg');
+  clone.setAttribute('xmlns','http://www.w3.org/2000/svg');
+  var svgText = new XMLSerializer().serializeToString(clone);
+  var url = URL.createObjectURL(new Blob([svgText],{type:'image/svg+xml;charset=utf-8'}));
+  var img = new Image();
+  img.onload = function(){
+    var out = document.createElement('canvas');
+    out.width = 1240; out.height = 930;
+    var ctx = out.getContext('2d');
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0,0,1240,930);
+    ctx.drawImage(img,0,0,1240,930);
+    var overlay = document.getElementById('drawCanvas');
+    if(overlay) ctx.drawImage(overlay,0,0,1240,930);
+    URL.revokeObjectURL(url);
+    if(out.toBlob){
+      out.toBlob(function(blob){
+        if(blob) downloadBlob(blob, 'ahmad-maryam-coloring-'+colorState.page+'.png');
+      }, 'image/png');
+    }
+  };
+  img.onerror = function(){
+    URL.revokeObjectURL(url);
+    downloadBlob(new Blob([svgText],{type:'image/svg+xml;charset=utf-8'}),
+      'ahmad-maryam-coloring-'+colorState.page+'.svg');
+  };
+  img.src = url;
 });
 
 /* ---------- puzzle ---------- */
@@ -3545,14 +3813,80 @@ var NUMBERS = [
  [16,'ستة عشر','عشرة وستة.'],[17,'سبعة عشر','عشرة وسبعة.'],[18,'ثمانية عشر','عشرة وثمانية.'],
  [19,'تسعة عشر','عشرة وتسعة، قبل العشرين بواحد.'],[20,'عشرون','عشرون إصبعًا في اليدين والقدمين.']
 ];
-var learnState = {tab:'letters', letter:1, number:5, score:0, quiz:null};
-function speakAr(text){
+var learnState = {tab:'letters', letter:1, number:5, score:0, quiz:null, lang:'ar', langTouched:false, color:0, shape:0};
+var SPEECH_LANGS = {ar:'ar-SA', en:'en-US', fr:'fr-FR', tr:'tr-TR'};
+var LEARN_LANGS = [{code:'ar',name:'العربية'},{code:'en',name:'English'},{code:'fr',name:'Français'},{code:'tr',name:'Türkçe'}];
+function speakLang(text, code){
   try{
     var msg = new SpeechSynthesisUtterance(text);
-    msg.lang = 'ar-SA'; msg.rate = 0.85;
+    msg.lang = SPEECH_LANGS[code] || 'ar-SA'; msg.rate = 0.85;
     window.speechSynthesis.cancel();
     window.speechSynthesis.speak(msg);
   }catch(e){}
+}
+function speakAr(text){ speakLang(text, 'ar'); }
+/* alphabets: [letter, example word, picture] */
+var ALPHABETS = {
+ en:[['A','Apple','🍎'],['B','Butterfly','🦋'],['C','Cat','🐱'],['D','Dog','🐶'],['E','Elephant','🐘'],['F','Fish','🐟'],['G','Grapes','🍇'],['H','Horse','🐴'],['I','Ice cream','🍦'],['J','Juice','🧃'],['K','Kite','🪁'],['L','Lion','🦁'],['M','Moon','🌙'],['N','Nest','🪺'],['O','Orange','🍊'],['P','Penguin','🐧'],['Q','Queen','👸'],['R','Rabbit','🐰'],['S','Sun','☀️'],['T','Turtle','🐢'],['U','Umbrella','☂️'],['V','Violin','🎻'],['W','Whale','🐳'],['X','Xylophone','🎵'],['Y','Yo-yo','🪀'],['Z','Zebra','🦓']],
+ fr:[['A','Abeille','🐝'],['B','Banane','🍌'],['C','Chat','🐱'],['D','Dauphin','🐬'],['E','Éléphant','🐘'],['F','Fleur','🌸'],['G','Girafe','🦒'],['H','Hibou','🦉'],['I','Île','🏝️'],['J','Jus','🧃'],['K','Koala','🐨'],['L','Lune','🌙'],['M','Maison','🏠'],['N','Neige','❄️'],['O','Oiseau','🐦'],['P','Papillon','🦋'],['Q','Quille','🎳'],['R','Renard','🦊'],['S','Soleil','☀️'],['T','Tortue','🐢'],['U','Univers','🌌'],['V','Vélo','🚲'],['W','Wagon','🚃'],['X','Xylophone','🎵'],['Y','Yeux','👀'],['Z','Zèbre','🦓']],
+ tr:[['A','Arı','🐝'],['B','Balık','🐟'],['C','Civciv','🐥'],['Ç','Çiçek','🌸'],['D','Deve','🐪'],['E','Elma','🍎'],['F','Fil','🐘'],['G','Güneş','☀️'],['Ğ','Ağaç','🌳'],['H','Horoz','🐓'],['I','Işık','💡'],['İ','İnek','🐄'],['J','Jeton','🪙'],['K','Kelebek','🦋'],['L','Limon','🍋'],['M','Maymun','🐵'],['N','Nane','🌿'],['O','Otobüs','🚌'],['Ö','Ördek','🦆'],['P','Penguen','🐧'],['R','Roket','🚀'],['S','Sincap','🐿️'],['Ş','Şemsiye','☂️'],['T','Tavşan','🐰'],['U','Uçak','✈️'],['Ü','Üzüm','🍇'],['V','Vapur','⛴️'],['Y','Yıldız','⭐'],['Z','Zürafa','🦒']]
+};
+var NUMBER_NAMES = {
+ en:['one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'],
+ fr:['un','deux','trois','quatre','cinq','six','sept','huit','neuf','dix','onze','douze','treize','quatorze','quinze','seize','dix-sept','dix-huit','dix-neuf','vingt'],
+ tr:['bir','iki','üç','dört','beş','altı','yedi','sekiz','dokuz','on','on bir','on iki','on üç','on dört','on beş','on altı','on yedi','on sekiz','on dokuz','yirmi']
+};
+var LEARN_COLORS = [
+ {hex:'#d64545',ar:'أحمر',en:'Red',fr:'Rouge',tr:'Kırmızı'},
+ {hex:'#f07f3c',ar:'برتقالي',en:'Orange',fr:'Orange',tr:'Turuncu'},
+ {hex:'#f4b63f',ar:'أصفر',en:'Yellow',fr:'Jaune',tr:'Sarı'},
+ {hex:'#3fae6a',ar:'أخضر',en:'Green',fr:'Vert',tr:'Yeşil'},
+ {hex:'#2bb3a3',ar:'فيروزي',en:'Turquoise',fr:'Turquoise',tr:'Turkuaz'},
+ {hex:'#7ec8e3',ar:'سماوي',en:'Sky blue',fr:'Bleu ciel',tr:'Gök mavisi'},
+ {hex:'#3d7bc4',ar:'أزرق',en:'Blue',fr:'Bleu',tr:'Mavi'},
+ {hex:'#7c6bb3',ar:'بنفسجي',en:'Purple',fr:'Violet',tr:'Mor'},
+ {hex:'#e86a92',ar:'وردي',en:'Pink',fr:'Rose',tr:'Pembe'},
+ {hex:'#8a5a30',ar:'بني',en:'Brown',fr:'Marron',tr:'Kahverengi'},
+ {hex:'#d9a441',ar:'ذهبي',en:'Gold',fr:'Doré',tr:'Altın'},
+ {hex:'#9aa5a1',ar:'رمادي',en:'Gray',fr:'Gris',tr:'Gri'},
+ {hex:'#2b2b2b',ar:'أسود',en:'Black',fr:'Noir',tr:'Siyah'},
+ {hex:'#ffffff',ar:'أبيض',en:'White',fr:'Blanc',tr:'Beyaz'}
+];
+var LEARN_SHAPES = [
+ {id:'circle',svg:'<circle cx="50" cy="50" r="38"/>',ar:'دائرة',en:'Circle',fr:'Cercle',tr:'Daire',
+  fact:{ar:'بلا زوايا، تتدحرج مثل الكرة',en:'No corners — it rolls like a ball',fr:'Sans coins, il roule comme un ballon',tr:'Köşesizdir, top gibi yuvarlanır'}},
+ {id:'oval',svg:'<ellipse cx="50" cy="50" rx="43" ry="29"/>',ar:'بيضاوي',en:'Oval',fr:'Ovale',tr:'Oval',
+  fact:{ar:'مثل البيضة، دائرة طويلة قليلًا',en:'Like an egg — a stretched circle',fr:'Comme un œuf, un cercle allongé',tr:'Yumurta gibi, uzamış bir daire'}},
+ {id:'square',svg:'<rect x="15" y="15" width="70" height="70" rx="5"/>',ar:'مربع',en:'Square',fr:'Carré',tr:'Kare',
+  fact:{ar:'أربعة أضلاع متساوية وأربع زوايا',en:'Four equal sides and four corners',fr:'Quatre côtés égaux et quatre coins',tr:'Dört eşit kenar ve dört köşe'}},
+ {id:'rectangle',svg:'<rect x="8" y="25" width="84" height="50" rx="5"/>',ar:'مستطيل',en:'Rectangle',fr:'Rectangle',tr:'Dikdörtgen',
+  fact:{ar:'ضلعان طويلان وضلعان قصيران، مثل الباب',en:'Two long sides and two short ones, like a door',fr:'Deux côtés longs et deux courts, comme une porte',tr:'İki uzun, iki kısa kenar; kapı gibi'}},
+ {id:'triangle',svg:'<path d="M50 12 L88 84 L12 84 Z"/>',ar:'مثلث',en:'Triangle',fr:'Triangle',tr:'Üçgen',
+  fact:{ar:'ثلاثة أضلاع وثلاث زوايا',en:'Three sides and three corners',fr:'Trois côtés et trois coins',tr:'Üç kenar ve üç köşe'}},
+ {id:'diamond',svg:'<path d="M50 7 L87 50 L50 93 L13 50 Z"/>',ar:'معيّن',en:'Diamond',fr:'Losange',tr:'Eşkenar dörtgen',
+  fact:{ar:'مربع واقف على رأسه مثل الطائرة الورقية',en:'A square standing on its tip, like a kite',fr:'Un carré sur la pointe, comme un cerf-volant',tr:'Ucunun üzerinde duran bir kare, uçurtma gibi'}},
+ {id:'pentagon',svg:'<path d="M50 9 L89 38 L74 85 L26 85 L11 38 Z"/>',ar:'خماسي',en:'Pentagon',fr:'Pentagone',tr:'Beşgen',
+  fact:{ar:'خمسة أضلاع، مثل بيت صغير بسقف',en:'Five sides, like a little house with a roof',fr:'Cinq côtés, comme une petite maison',tr:'Beş kenar, çatılı küçük bir ev gibi'}},
+ {id:'hexagon',svg:'<path d="M50 7 L87 28 L87 72 L50 93 L13 72 L13 28 Z"/>',ar:'سداسي',en:'Hexagon',fr:'Hexagone',tr:'Altıgen',
+  fact:{ar:'ستة أضلاع، مثل خلية النحل',en:'Six sides, like a honeycomb cell',fr:'Six côtés, comme une alvéole de miel',tr:'Altı kenar, bal peteği gibi'}},
+ {id:'star',svg:'<path d="M50 6 L61.5 38 L95 38 L68 58.5 L78 92 L50 71.5 L22 92 L32 58.5 L5 38 L38.5 38 Z"/>',ar:'نجمة',en:'Star',fr:'Étoile',tr:'Yıldız',
+  fact:{ar:'خمسة رؤوس تلمع في السماء',en:'Five points shining in the sky',fr:'Cinq pointes qui brillent dans le ciel',tr:'Gökyüzünde parlayan beş uç'}},
+ {id:'heart',svg:'<path d="M50 87 C20 63 12 45 12 31 C12 17 24 8 36 8 C44 8 50 14 50 21 C50 14 56 8 64 8 C76 8 88 17 88 31 C88 45 80 63 50 87 Z"/>',ar:'قلب',en:'Heart',fr:'Cœur',tr:'Kalp',
+  fact:{ar:'شكل الحب والمودة',en:'The shape of love and kindness',fr:'La forme de l’amour et de la douceur',tr:'Sevgi ve şefkatin şekli'}},
+ {id:'crescent',svg:'<path fill-rule="evenodd" d="M50 8 a42 42 0 1 0 0 84 a42 42 0 1 0 0-84 M69 19 a33 33 0 1 0 0 66 a33 33 0 1 0 0-66"/>',ar:'هلال',en:'Crescent',fr:'Croissant',tr:'Hilal',
+  fact:{ar:'قمر أول الشهر، هلال رمضان والعيد',en:'The new moon of Ramadan and Eid',fr:'La lune de Ramadan et de l’Aïd',tr:'Ramazan ve bayram hilali'}},
+ {id:'semicircle',svg:'<path d="M11 78 A39 39 0 0 1 89 78 Z"/>',ar:'نصف دائرة',en:'Semicircle',fr:'Demi-cercle',tr:'Yarım daire',
+  fact:{ar:'نصف دائرة، مثل قوس قزح',en:'Half a circle, like a rainbow',fr:'Un demi-cercle, comme un arc-en-ciel',tr:'Yarım daire, gökkuşağı gibi'}}
+];
+var SHAPE_COLORS = ['#3d9bc4','#e86a92','#f4b63f','#3ec9a7','#7c6bb3','#f07f3c','#5aa469','#d64545','#2bb3a3','#e86a92','#f4b63f','#7c6bb3'];
+function namesListHtml(item){
+  var u = ui();
+  return '<h3 style="font-size:1.15rem;margin:14px 0 4px">'+esc(u.namesH)+'</h3><div class="names-list">'
+    + LEARN_LANGS.map(function(l){
+        return '<div class="name-row"><span class="nl">'+esc(l.name)+'</span>'
+          + '<span class="nw" lang="'+l.code+'"'+(l.code==='ar'?' dir="rtl"':'')+'>'+esc(item[l.code])+'</span>'
+          + '<button type="button" data-speak-lang="'+esc(item[l.code])+'|'+l.code+'" aria-label="'+esc(u.listen)+' — '+esc(l.name)+'">🔊 '+esc(u.listen)+'</button></div>';
+      }).join('') + '</div>';
 }
 /* ---------- letters & numbers game with Ahmad & Maryam ---------- */
 var LETTER_PICS = ['🦁','🦆','🍎','🦊','🐪','🐴','🍞','🐔','🐺','🍒','🦒','🐟','☀️','🦅','🐸','✈️','🦌','🍇','☁️','🦋','🌕','📖','🍋','👧','⭐','🌙','🌹','✋'];
@@ -3796,39 +4130,92 @@ document.addEventListener('pointercancel', function(){
 });
 function renderLearn(){
   var u = ui();
+  var ll = learnState.lang;
+  document.getElementById('learnLang').innerHTML = '<span class="ll-label">'+esc(u.learnLangH)+'</span>'
+    + LEARN_LANGS.map(function(l){
+        return '<button type="button" class="lang-chip" data-learn-lang="'+l.code+'" aria-pressed="'+(ll===l.code)+'" lang="'+l.code+'">'+esc(l.name)+'</button>';
+      }).join('');
   renderFilters(document.getElementById('learnTabs'),
-    [{id:'letters',label:u.tabLetters},{id:'numbers',label:u.tabNumbers},{id:'quiz',label:u.tabQuiz}],
+    [{id:'letters',label:u.tabLetters},{id:'numbers',label:u.tabNumbers},{id:'colors',label:u.tabColors},{id:'shapes',label:u.tabShapes},{id:'quiz',label:u.tabQuiz}],
     learnState.tab, 'data-learn-tab');
   var body = document.getElementById('learnBody');
   if(learnState.tab === 'letters'){
-    var L = LETTERS[learnState.letter];
-    body.innerHTML = '<div class="learn-grid">' + LETTERS.map(function(l,i){
-        return '<button type="button" class="letter-card" data-letter="'+i+'" aria-pressed="'+(i===learnState.letter)+'"><span class="pic" aria-hidden="true">'+LETTER_PICS[i]+'</span><b>'+esc(l[0])+'</b><span>'+esc(l[2])+'</span></button>';
-      }).join('') + '</div>'
-      + '<div class="learn-detail"><div class="big-glyph"><span class="pic" aria-hidden="true">'+LETTER_PICS[learnState.letter]+'</span>'+esc(L[0])+'</div><div>'
-      + '<h3>'+esc(L[1])+' — '+esc(u.wordLabel)+': '+esc(L[2])+'</h3>'
-      + '<p class="trick"><strong>'+esc(u.trickLabel)+':</strong> '+esc(L[3])+'</p>'
-      + '<div class="tool-row" style="max-width:420px"><button type="button" data-speak="'+esc(L[1]+'، '+L[2])+'">'+esc(u.listen)+'</button></div>'
-      + '<div class="trace-wrap"><h3 style="font-size:1.15rem">'+esc(u.traceH)+'</h3>'
-      + '<canvas id="traceCanvas" width="340" height="190" aria-label="'+esc(u.traceH)+'"></canvas>'
-      + '<div class="tool-row" style="max-width:340px;margin-top:9px"><button type="button" id="clearTrace">'+esc(u.clearTrace)+'</button></div></div>'
-      + '</div></div>';
-    initTrace(L[0]);
+    if(ll === 'ar'){
+      var L = LETTERS[learnState.letter];
+      body.innerHTML = '<div class="learn-grid">' + LETTERS.map(function(l,i){
+          return '<button type="button" class="letter-card" data-letter="'+i+'" aria-pressed="'+(i===learnState.letter)+'"><span class="pic" aria-hidden="true">'+LETTER_PICS[i]+'</span><b>'+esc(l[0])+'</b><span>'+esc(l[2])+'</span></button>';
+        }).join('') + '</div>'
+        + '<div class="learn-detail"><div class="big-glyph"><span class="pic" aria-hidden="true">'+LETTER_PICS[learnState.letter]+'</span>'+esc(L[0])+'</div><div>'
+        + '<h3>'+esc(L[1])+' — '+esc(u.wordLabel)+': '+esc(L[2])+'</h3>'
+        + '<p class="trick"><strong>'+esc(u.trickLabel)+':</strong> '+esc(L[3])+'</p>'
+        + '<div class="tool-row" style="max-width:420px"><button type="button" data-speak-lang="'+esc(L[1]+'، '+L[2])+'|ar">🔊 '+esc(u.listen)+'</button></div>'
+        + '<div class="trace-wrap"><h3 style="font-size:1.15rem">'+esc(u.traceH)+'</h3>'
+        + '<canvas id="traceCanvas" width="340" height="190" aria-label="'+esc(u.traceH)+'"></canvas>'
+        + '<div class="tool-row" style="max-width:340px;margin-top:9px"><button type="button" id="clearTrace">'+esc(u.clearTrace)+'</button></div></div>'
+        + '</div></div>';
+      initTrace(L[0]);
+    } else {
+      var alpha = ALPHABETS[ll];
+      if(learnState.letter >= alpha.length) learnState.letter = 0;
+      var A = alpha[learnState.letter];
+      var lower = ll === 'tr' ? A[0].toLocaleLowerCase('tr') : A[0].toLowerCase();
+      var phrase = ll === 'en' ? A[0]+' is for '+A[1]
+        : ll === 'fr' ? A[0]+' comme '+A[1]
+        : (A[0] === 'Ğ' ? 'Ğ harfi kelimenin ortasında olur: '+A[1] : A[0]+' harfi: '+A[1]);
+      body.innerHTML = '<div class="learn-grid" dir="ltr" lang="'+ll+'">' + alpha.map(function(a,i){
+          var lo = ll === 'tr' ? a[0].toLocaleLowerCase('tr') : a[0].toLowerCase();
+          return '<button type="button" class="letter-card" data-letter="'+i+'" aria-pressed="'+(i===learnState.letter)+'"><span class="pic" aria-hidden="true">'+a[2]+'</span><b>'+esc(a[0])+'<span class="lower">'+esc(lo)+'</span></b><span>'+esc(a[1])+'</span></button>';
+        }).join('') + '</div>'
+        + '<div class="learn-detail"><div class="big-glyph" dir="ltr" lang="'+ll+'"><span class="pic" aria-hidden="true">'+A[2]+'</span><span>'+esc(A[0])+'<span class="lower" style="color:var(--pink);font-size:.55em">'+esc(lower)+'</span></span></div><div>'
+        + '<h3 dir="ltr" lang="'+ll+'" style="text-align:start">'+esc(phrase)+'</h3>'
+        + '<p class="trick" dir="ltr" lang="'+ll+'" style="text-align:start"><strong>'+esc(u.wordLabel)+':</strong> '+A[2]+' '+esc(A[1])+'</p>'
+        + '<div class="tool-row" style="max-width:420px"><button type="button" data-speak-lang="'+esc(A[0]+'. '+phrase)+'|'+ll+'">🔊 '+esc(u.listen)+'</button></div>'
+        + '<div class="trace-wrap"><h3 style="font-size:1.15rem">'+esc(u.traceH)+'</h3>'
+        + '<canvas id="traceCanvas" width="340" height="190" aria-label="'+esc(u.traceH)+'"></canvas>'
+        + '<div class="tool-row" style="max-width:340px;margin-top:9px"><button type="button" id="clearTrace">'+esc(u.clearTrace)+'</button></div></div>'
+        + '</div></div>';
+      initTrace(A[0]+lower);
+    }
   } else if(learnState.tab === 'numbers'){
-    var N = NUMBERS[learnState.number-1];
+    var n = learnState.number;
+    var name = ll === 'ar' ? NUMBERS[n-1][1] : NUMBER_NAMES[ll][n-1];
     var dots = '';
-    for(var d=0; d<N[0]; d++) dots += '<i></i>';
+    for(var d=0; d<n; d++) dots += '<i></i>';
     var objs = '';
-    for(var o=0; o<N[0]; o++) objs += '<button type="button" data-num-obj="'+o+'" aria-label="'+(o+1)+'">⭐<i></i></button>';
-    body.innerHTML = '<div class="learn-grid">' + NUMBERS.map(function(n){
-        return '<button type="button" class="letter-card num-card" data-number="'+n[0]+'" aria-pressed="'+(n[0]===learnState.number)+'"><b>'+n[0]+'</b><span>'+esc(n[1])+'</span></button>';
+    for(var o=0; o<n; o++) objs += '<button type="button" data-num-obj="'+o+'" aria-label="'+(o+1)+'">⭐<i></i></button>';
+    body.innerHTML = '<div class="learn-grid">' + NUMBERS.map(function(num){
+        var nm = ll === 'ar' ? num[1] : NUMBER_NAMES[ll][num[0]-1];
+        return '<button type="button" class="letter-card num-card" data-number="'+num[0]+'" aria-pressed="'+(num[0]===n)+'"><b>'+num[0]+'</b><span lang="'+ll+'">'+esc(nm)+'</span></button>';
       }).join('') + '</div>'
-      + '<div class="learn-detail"><div class="big-glyph" style="color:var(--pink)">'+N[0]+'</div><div>'
-      + '<h3>'+esc(N[1])+'</h3><div class="dots" aria-hidden="true">'+dots+'</div>'
-      + '<p class="trick"><strong>'+esc(u.trickLabel)+':</strong> '+esc(N[2])+'</p>'
-      + '<p>'+esc(u.tabNumbers)+': '+(N[0]>5 ? '5 + '+(N[0]-5) : N[0])+'</p>'
+      + '<div class="learn-detail"><div class="big-glyph" style="color:var(--pink)">'+n+'</div><div>'
+      + '<h3 lang="'+ll+'">'+esc(name)+'</h3><div class="dots" aria-hidden="true">'+dots+'</div>'
+      + (ll === 'ar' ? '<p class="trick"><strong>'+esc(u.trickLabel)+':</strong> '+esc(NUMBERS[n-1][2])+'</p>' : '')
+      + '<p>'+esc(u.tabNumbers)+': '+(n>5 ? '5 + '+(n-5) : n)+'</p>'
       + '<div class="count-objects">'+objs+'</div>'
-      + '<div class="tool-row" style="max-width:420px"><button type="button" data-speak="'+esc(N[1])+'">'+esc(u.listen)+'</button></div>'
+      + '<div class="tool-row" style="max-width:420px"><button type="button" data-speak-lang="'+esc(name)+'|'+ll+'">🔊 '+esc(u.listen)+'</button></div>'
+      + '</div></div>';
+  } else if(learnState.tab === 'colors'){
+    var C = LEARN_COLORS[learnState.color];
+    body.innerHTML = '<div class="learn-grid">' + LEARN_COLORS.map(function(c,i){
+        return '<button type="button" class="letter-card color-card" data-color-card="'+i+'" aria-pressed="'+(i===learnState.color)+'"><span class="big-dot" style="background:'+c.hex+'"></span><span lang="'+ll+'" style="font-size:1.02rem;color:var(--ink)">'+esc(c[ll])+'</span></button>';
+      }).join('') + '</div>'
+      + '<div class="learn-detail"><div class="big-swatch" style="background:'+C.hex+'" aria-hidden="true">'+(C.hex==='#ffffff'?'🤍':'🎨')+'</div><div>'
+      + '<h3 lang="'+ll+'">'+esc(C[ll])+'</h3>'
+      + namesListHtml(C)
+      + '<button type="button" class="color-with-btn" data-color-with="'+C.hex+'">🖌️ '+esc(u.colorWithIt)+'</button>'
+      + '</div></div>';
+  } else if(learnState.tab === 'shapes'){
+    var Sh = LEARN_SHAPES[learnState.shape];
+    function shapeSvg(sh, color){
+      return '<svg viewBox="0 0 100 100" fill="'+color+'" stroke="#173b33" stroke-width="3" stroke-linejoin="round" aria-hidden="true">'+sh.svg+'</svg>';
+    }
+    body.innerHTML = '<div class="learn-grid">' + LEARN_SHAPES.map(function(sh,i){
+        return '<button type="button" class="letter-card shape-card" data-shape-card="'+i+'" aria-pressed="'+(i===learnState.shape)+'">'+shapeSvg(sh, SHAPE_COLORS[i])+'<span lang="'+ll+'" style="font-size:1.02rem;color:var(--ink)">'+esc(sh[ll])+'</span></button>';
+      }).join('') + '</div>'
+      + '<div class="learn-detail"><div class="big-shape">'+shapeSvg(Sh, SHAPE_COLORS[learnState.shape])+'</div><div>'
+      + '<h3 lang="'+ll+'">'+esc(Sh[ll])+'</h3>'
+      + '<p class="trick" lang="'+ll+'">'+esc(Sh.fact[ll])+'</p>'
+      + namesListHtml(Sh)
       + '</div></div>';
   } else {
     renderGame(body);
@@ -3872,12 +4259,38 @@ document.addEventListener('click', function(e){
   var t = e.target;
   var lt = t.closest('[data-learn-tab]');
   if(lt){ learnState.tab = lt.getAttribute('data-learn-tab'); renderLearn(); return; }
+  var llc = t.closest('[data-learn-lang]');
+  if(llc){ learnState.lang = llc.getAttribute('data-learn-lang'); learnState.langTouched = true; learnState.letter = 0; renderLearn(); return; }
   var lc = t.closest('[data-letter]');
   if(lc){ learnState.letter = +lc.getAttribute('data-letter'); renderLearn();
-    speakAr(LETTERS[learnState.letter][1]+'، '+LETTERS[learnState.letter][2]); return; }
+    if(learnState.lang === 'ar') speakAr(LETTERS[learnState.letter][1]+'، '+LETTERS[learnState.letter][2]);
+    else { var A2 = ALPHABETS[learnState.lang][learnState.letter]; speakLang(A2[0]+'. '+A2[1], learnState.lang); }
+    return; }
   var nc = t.closest('[data-number]');
   if(nc){ learnState.number = +nc.getAttribute('data-number'); renderLearn();
-    speakAr(NUMBERS[learnState.number-1][1]); return; }
+    if(learnState.lang === 'ar') speakAr(NUMBERS[learnState.number-1][1]);
+    else speakLang(NUMBER_NAMES[learnState.lang][learnState.number-1], learnState.lang);
+    return; }
+  var cc = t.closest('[data-color-card]');
+  if(cc){ learnState.color = +cc.getAttribute('data-color-card'); renderLearn();
+    speakLang(LEARN_COLORS[learnState.color][learnState.lang], learnState.lang); return; }
+  var sc = t.closest('[data-shape-card]');
+  if(sc){ learnState.shape = +sc.getAttribute('data-shape-card'); renderLearn();
+    speakLang(LEARN_SHAPES[learnState.shape][learnState.lang], learnState.lang); return; }
+  var cw = t.closest('[data-color-with]');
+  if(cw){
+    colorState.color = cw.getAttribute('data-color-with');
+    if(colorState.tool === 'fill' || colorState.tool === 'eraser') colorState.tool = 'brush';
+    renderColoring();
+    document.getElementById('coloring').scrollIntoView({behavior:'smooth'});
+    return;
+  }
+  var spl = t.closest('[data-speak-lang]');
+  if(spl){
+    var parts = spl.getAttribute('data-speak-lang').split('|');
+    speakLang(parts[0], parts[1] || 'ar');
+    return;
+  }
   var sp = t.closest('[data-speak]');
   if(sp){ speakAr(sp.getAttribute('data-speak')); return; }
   var gt = t.closest('[data-game-tile]');
@@ -3925,7 +4338,8 @@ document.addEventListener('click', function(e){
     no.classList.add('counted');
     no.querySelector('i').textContent = done;
     gameTone(440 + done*40, 0, 0.18);
-    speakAr(NUMBERS[done-1][1]);
+    if(learnState.lang === 'ar') speakAr(NUMBERS[done-1][1]);
+    else speakLang(NUMBER_NAMES[learnState.lang][done-1], learnState.lang);
     return;
   }
 });
@@ -3959,6 +4373,7 @@ function applyLang(lang){
   document.getElementById('fontUp').textContent = u.fontGlyph + '+';
   var sel = document.getElementById('langSelect');
   if(sel) sel.value = lang;
+  if(!learnState.langTouched && SPEECH_LANGS[lang]) learnState.lang = lang;
   renderStories();
   renderPoems();
   renderAdhkar();
