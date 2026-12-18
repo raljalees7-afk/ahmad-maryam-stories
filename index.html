@@ -4474,6 +4474,13 @@ Object.assign(UI.hi,{listenStory:'कहानी सुनो',pauseListen:'र
 Object.assign(UI.zh,{listenStory:'听故事',pauseListen:'暂停',resumeListen:'继续听',stopListen:'停止',speedSlow:'慢',speedNormal:'正常',speedFast:'快',paraOf:'第 {a} 段，共 {b} 段',narrHint:'点任意一段来听',narrDone:'故事讲完了，晚安 🌙',voiceLabel:'声音：',prevParaAria:'上一段',nextParaAria:'下一段',hearLetter:'听字母',hearWord:'听单词',hearSlow:'一起慢慢读',countWithMe:'和我一起数',noVoice:'声音暂时不可用，请稍后再点一次按钮。',ttsUnsupported:'声音暂时不可用，请稍后再点一次按钮。',ttsError:'声音没有开始，请再点一次按钮。'});
 Object.assign(UI.ko,{listenStory:'이야기 듣기',pauseListen:'일시정지',resumeListen:'계속 듣기',stopListen:'정지',speedSlow:'느리게',speedNormal:'보통',speedFast:'빠르게',paraOf:'{b}개 중 {a}번째 문단',narrHint:'듣고 싶은 문단을 눌러 보세요',narrDone:'이야기가 끝났어요, 잘 자요 🌙',voiceLabel:'목소리:',prevParaAria:'이전 문단',nextParaAria:'다음 문단',hearLetter:'글자 듣기',hearWord:'단어 듣기',hearSlow:'함께 천천히',countWithMe:'함께 세어 봐요',noVoice:'지금은 소리를 사용할 수 없어요. 잠시 후 버튼을 다시 눌러 주세요.',ttsUnsupported:'지금은 소리를 사용할 수 없어요. 잠시 후 버튼을 다시 눌러 주세요.',ttsError:'소리가 시작되지 않았어요. 버튼을 다시 눌러 주세요.'});
 
+Object.assign(UI.ar,{voiceAuto:'الصوت الافتراضي (تلقائي)'});
+Object.assign(UI.en,{voiceAuto:'Default voice (automatic)'});
+Object.assign(UI.fr,{voiceAuto:'Voix par défaut (automatique)'});
+Object.assign(UI.tr,{voiceAuto:'Varsayılan ses (otomatik)'});
+Object.assign(UI.hi,{voiceAuto:'डिफ़ॉल्ट आवाज़ (स्वचालित)'});
+Object.assign(UI.zh,{voiceAuto:'默认声音（自动）'});
+Object.assign(UI.ko,{voiceAuto:'기본 음성 (자동)'});
 var SPEECH_LANGS = {ar:'ar-SA',en:'en-US',fr:'fr-FR',tr:'tr-TR',hi:'hi-IN',zh:'zh-CN',ko:'ko-KR'};
 var LANG_NAMES = {ar:'العربية',en:'English',fr:'Français',tr:'Türkçe',hi:'हिन्दी',zh:'中文',ko:'한국어'};
 var tts = {voices:[], utter:null, gen:0, preferred:{}, warned:{}, btn:null};
@@ -4487,12 +4494,31 @@ function showToast(msg){
   toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 5200);
 }
 function loadVoices(){
-  if(!ttsSupported()) return;
+  if(!ttsSupported()) return 0;
   try{ var v = window.speechSynthesis.getVoices(); if(v && v.length) tts.voices = v; }catch(e){}
+  return tts.voices.length;
 }
 if(ttsSupported()){
   loadVoices();
-  try{ window.speechSynthesis.onvoiceschanged = function(){ loadVoices(); refreshVoiceSelect(); }; }catch(e){}
+  /* Voices often arrive asynchronously (especially on Android/Chrome):
+     listen for the change and also poll a few times, refreshing the
+     voice list each time so it is never left empty. */
+  try{ window.speechSynthesis.addEventListener('voiceschanged', function(){ loadVoices(); refreshVoiceSelect(); }); }catch(e){}
+  [300, 1000, 2500, 5000].forEach(function(ms){
+    setTimeout(function(){ if(loadVoices()) refreshVoiceSelect(); }, ms);
+  });
+}
+function defaultVoice(){
+  for(var i=0;i<tts.voices.length;i++) if(tts.voices[i].default) return tts.voices[i];
+  return tts.voices[0] || null;
+}
+/* Stage 0: best voice for the language. Stage 1: the device default
+   voice. Stage 2: any available voice. Never fail silently just
+   because the requested language voice is missing. */
+function voiceForAttempt(code, stage){
+  if(stage === 0) return pickVoice(code);
+  if(stage === 1) return defaultVoice();
+  return tts.voices[0] || null;
 }
 function voicesFor(code){
   var prefix = (SPEECH_LANGS[code] || code).split('-')[0].toLowerCase();
@@ -4517,7 +4543,8 @@ function pickVoice(code){
   return best;
 }
 function warnNoVoice(code){
-  if(tts.warned[code] || !tts.voices.length || voicesFor(code).length) return;
+  /* Do not warn when a fallback (default/any) voice can still speak. */
+  if(tts.warned[code] || tts.voices.length || voicesFor(code).length) return;
   tts.warned[code] = true;
   showToast(ui().noVoice.replace(/\{lang\}/g, LANG_NAMES[code] || code));
 }
@@ -4544,30 +4571,41 @@ function utter(text, code, rate, cb){
   try{ busy = synth.speaking || synth.pending; if(busy) synth.cancel(); }catch(e){}
   clearSpeakingBtn();
   if(cb.btn) setSpeakingBtn(cb.btn);
-  function attempt(retried){
+  function attempt(stage, waited){
     if(gen !== tts.gen) return;
     loadVoices();
-    if(!tts.voices.length && !retried){ setTimeout(function(){ attempt(true); }, 450); return; }
+    /* Wait briefly for the asynchronous voice list before giving up. */
+    if(!tts.voices.length && (waited || 0) < 6){
+      setTimeout(function(){ attempt(stage, (waited || 0) + 1); }, 350); return;
+    }
     warnNoVoice(code);
     var msg = new SpeechSynthesisUtterance(text);
-    var voice = pickVoice(code);
+    var voice = voiceForAttempt(code, stage);
     if(voice){ msg.voice = voice; msg.lang = voice.lang; }
     else msg.lang = SPEECH_LANGS[code] || code;
     msg.rate = rate || 0.9; msg.pitch = 1; msg.volume = 1;
     tts.utter = msg;
     var started = false, finished = false;
+    /* Chrome can silently pause long utterances; keep resuming. */
+    var keepAlive = setInterval(function(){
+      if(finished || gen !== tts.gen){ clearInterval(keepAlive); return; }
+      try{ if(synth.speaking) synth.resume(); }catch(e){}
+    }, 4000);
+    function done(){ finished = true; clearInterval(keepAlive); tts.utter = null; }
     msg.onstart = function(){ started = true; if(cb.btn) setSpeakingBtn(cb.btn); if(cb.onstart) cb.onstart(); };
     msg.onend = function(){
       if(gen !== tts.gen || finished) return;
-      finished = true; tts.utter = null; clearSpeakingBtn();
+      done(); clearSpeakingBtn();
       if(cb.onend) cb.onend();
     };
     msg.onerror = function(ev){
       if(gen !== tts.gen || finished) return;
       var err = ev && ev.error;
-      if(err === 'interrupted' || err === 'canceled') return;
-      finished = true; tts.utter = null;
-      if(!started && !retried){ attempt(true); return; }
+      if(err === 'interrupted' || err === 'canceled'){ clearInterval(keepAlive); return; }
+      done();
+      /* Fall back: language voice -> default voice -> any voice,
+         before showing any failure message. */
+      if(!started && stage < 2 && tts.voices.length){ attempt(stage + 1, 99); return; }
       clearSpeakingBtn();
       if(cb.onerror) cb.onerror(err || 'error'); else showToast(ui().ttsError);
     };
@@ -4579,13 +4617,13 @@ function utter(text, code, rate, cb){
       var active = false;
       try{ active = synth.speaking || synth.pending; }catch(e){}
       if(active){ started = true; if(cb.btn) setSpeakingBtn(cb.btn); return; }
-      finished = true; tts.utter = null;
-      if(!retried) attempt(true);
+      done();
+      if(stage < 2 && tts.voices.length) attempt(stage + 1, 99);
       else { clearSpeakingBtn(); if(cb.onerror) cb.onerror('not-started'); else showToast(ui().ttsError); }
-    }, 2400);
+    }, 2000);
   }
-  if(busy) setTimeout(function(){ attempt(false); }, 110);
-  else attempt(false);
+  if(busy) setTimeout(function(){ attempt(0, 0); }, 110);
+  else attempt(0, 0);
 }
 function cancelSpeech(){
   tts.gen++; tts.utter = null; clearSpeakingBtn();
@@ -4737,6 +4775,7 @@ function finishNarration(){
 function startNarration(from){
   if(!narration.units.length) return;
   if(!ttsSupported()){ showToast(ui().ttsUnsupported); return; }
+  loadVoices(); refreshVoiceSelect();
   narration.idx = Math.max(0, Math.min(from || 0, narration.units.length - 1));
   narration.playing = true; narration.paused = false;
   speakUnit();
@@ -4799,13 +4838,20 @@ function updatePlayer(done){
 }
 function refreshVoiceSelect(){
   var pick = document.getElementById('voicePick'); if(!pick) return;
+  loadVoices();
   var list = voicesFor(narration.lang);
-  if(list.length < 2){ pick.hidden = true; return; }
-  var current = pickVoice(narration.lang);
-  document.getElementById('voiceSelect').innerHTML = list.map(function(v){
+  /* If no voice matches the story language, offer every voice the
+     device actually has instead of an empty list. */
+  if(!list.length) list = tts.voices.slice();
+  var pref = tts.preferred[narration.lang] || '';
+  var html = '<option value=""' + (!pref ? ' selected' : '') + '>'
+    + esc(ui().voiceAuto || 'Default voice') + '</option>';
+  html += list.map(function(v){
     return '<option value="' + esc(v.name) + '"'
-      + (current && v.name === current.name ? ' selected' : '') + '>' + esc(v.name || v.lang) + '</option>';
+      + (pref && v.name === pref ? ' selected' : '') + '>'
+      + esc((v.name || v.lang) + (v.lang ? ' (' + v.lang + ')' : '')) + '</option>';
   }).join('');
+  document.getElementById('voiceSelect').innerHTML = html;
   pick.hidden = false;
 }
 document.getElementById('playBtn').addEventListener('click', function(){
@@ -4822,7 +4868,8 @@ document.getElementById('speedBtn').addEventListener('click', function(){
   if(narration.playing) speakChunk();
 });
 document.getElementById('voiceSelect').addEventListener('change', function(){
-  tts.preferred[narration.lang] = this.value;
+  if(this.value) tts.preferred[narration.lang] = this.value;
+  else delete tts.preferred[narration.lang];
   if(narration.playing) speakChunk();
 });
 document.addEventListener('visibilitychange', function(){
@@ -9757,6 +9804,32 @@ if(window.__pageReady) window.__pageReady();
   var btnText=document.getElementById('welcomeBtnText');
   var heroImg=document.querySelector('.hero-img');
   var userStopped=false, autoTried=false, greetTimer=null;
+  var welcomeSpeaking=false, welcomeFallbackTried=false;
+  /* The single-file export inlines the recording as a data: URI.
+     Never replace it with the relative asset path (that file does
+     not exist next to the published page, so the greeting was
+     silent), and give it a proper audio MIME type. */
+  if(audio){
+    var curSrc=audio.getAttribute('src')||'';
+    if(curSrc.indexOf('data:application/octet-stream')===0){
+      audio.setAttribute('src','data:audio/mpeg'+curSrc.slice('data:application/octet-stream'.length));
+    }
+    audio.muted=false; audio.volume=1;
+  }
+  function fallbackWelcome(){
+    if(welcomeFallbackTried) return;
+    welcomeFallbackTried=true;
+    if(typeof utter!=='function'){ setPlayingUI(false); if(btn) btn.classList.add('needs-tap'); return; }
+    utter('السلام عليكم','ar',0.9,{
+      onstart:function(){ welcomeSpeaking=true; setPlayingUI(true); },
+      onend:function(){ welcomeSpeaking=false; setPlayingUI(false); },
+      onerror:function(){
+        welcomeSpeaking=false; setPlayingUI(false);
+        if(btn) btn.classList.add('needs-tap');
+        if(typeof showToast==='function' && typeof ui==='function') showToast(ui().ttsError);
+      }
+    });
+  }
 
   function setPlayingUI(on){
     if(btn){ btn.classList.toggle('playing',on); btn.setAttribute('aria-pressed',on?'true':'false');
@@ -9766,14 +9839,23 @@ if(window.__pageReady) window.__pageReady();
   }
   function stopWelcome(reset){
     if(audio){ audio.pause(); if(reset){ try{ audio.currentTime=0; }catch(_){} } }
+    if(welcomeSpeaking && typeof cancelSpeech==='function') cancelSpeech();
+    welcomeSpeaking=false;
     setPlayingUI(false);
   }
-  function playWelcome(){
-    if(!audio) return;
-    if(audio.getAttribute('src')!==SALAM_SRC) audio.setAttribute('src',SALAM_SRC);
-    try{ audio.currentTime=0; }catch(_){}
-    var p=audio.play();
-    if(p && p.catch) p.catch(function(){
+  function playWelcome(fromTap){
+    if(!audio){ fallbackWelcome(); return; }
+    welcomeFallbackTried=false;
+    var src=audio.getAttribute('src')||'';
+    if(!src) audio.setAttribute('src',SALAM_SRC);
+    audio.muted=false; audio.volume=1;
+    if(audio.readyState>0){ try{ audio.currentTime=0; }catch(_){} }
+    var p;
+    try{ p=audio.play(); }catch(_){ p=null; }
+    if(p && p.catch) p.catch(function(err){
+      /* A real tap must never end in silence: if the recording
+         cannot play, say the greeting with the device voice. */
+      if(fromTap && (!err || err.name!=='NotAllowedError')){ fallbackWelcome(); return; }
       /* The browser blocked sound before any tap: the greeting text is
          already on screen, the children keep swaying for a few seconds,
          and the big button pulses so one tap plays the greeting. */
@@ -9788,12 +9870,15 @@ if(window.__pageReady) window.__pageReady();
   }
   if(audio){
     audio.addEventListener('play',function(){ setPlayingUI(true); });
-    audio.addEventListener('pause',function(){ setPlayingUI(false); });
+    audio.addEventListener('pause',function(){ if(!welcomeSpeaking) setPlayingUI(false); });
     audio.addEventListener('ended',function(){ setPlayingUI(false); try{ audio.currentTime=0; }catch(_){} });
+    audio.addEventListener('error',function(){
+      if(!userStopped && document.documentElement.getAttribute('data-view')==='home') fallbackWelcome();
+    });
   }
   if(btn) btn.addEventListener('click',function(){
-    if(audio && !audio.paused){ userStopped=true; stopWelcome(true); }
-    else { userStopped=false; playWelcome(); }
+    if((audio && !audio.paused) || welcomeSpeaking){ userStopped=true; stopWelcome(true); }
+    else { userStopped=false; playWelcome(true); }
   });
   /* never talk over another sound or another section */
   document.addEventListener('play',function(e){
@@ -9845,7 +9930,7 @@ if(window.__pageReady) window.__pageReady();
     if(autoTried) return; autoTried=true;
     if(document.documentElement.getAttribute('data-view')!=='home') return;
     if(heroImg) heroImg.classList.add('welcoming');
-    playWelcome();
+    playWelcome(false);
   }
   if(document.readyState==='complete') tryAutoWelcome();
   else window.addEventListener('load',tryAutoWelcome);
