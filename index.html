@@ -4481,6 +4481,13 @@ Object.assign(UI.tr,{voiceAuto:'Varsayılan ses (otomatik)'});
 Object.assign(UI.hi,{voiceAuto:'डिफ़ॉल्ट आवाज़ (स्वचालित)'});
 Object.assign(UI.zh,{voiceAuto:'默认声音（自动）'});
 Object.assign(UI.ko,{voiceAuto:'기본 음성 (자동)'});
+Object.assign(UI.ar,{voiceOnline:'صوت القصة المباشر (يحتاج إنترنت)',onlineNote:'صوت مباشر عبر الإنترنت',ttsFailNet:'تعذّر تشغيل الصوت: لا يوجد صوت مناسب في هذا الجهاز، والصوت المباشر يحتاج اتصالًا بالإنترنت. تحقق من الاتصال ثم اضغط مرة أخرى.'});
+Object.assign(UI.en,{voiceOnline:'Direct story voice (needs internet)',onlineNote:'Direct voice via internet',ttsFailNet:'Sound could not play: this device has no suitable voice, and the direct voice needs an internet connection. Check the connection, then tap again.'});
+Object.assign(UI.fr,{voiceOnline:'Voix directe de l’histoire (internet requis)',onlineNote:'Voix directe via internet',ttsFailNet:'Le son n’a pas pu démarrer : cet appareil n’a pas de voix adaptée et la voix directe nécessite une connexion internet. Vérifie la connexion, puis touche à nouveau.'});
+Object.assign(UI.tr,{voiceOnline:'Doğrudan hikâye sesi (internet gerekir)',onlineNote:'İnternet üzerinden doğrudan ses',ttsFailNet:'Ses çalınamadı: bu cihazda uygun ses yok ve doğrudan ses internet bağlantısı gerektirir. Bağlantıyı kontrol edip tekrar dokun.'});
+Object.assign(UI.hi,{voiceOnline:'सीधी कहानी आवाज़ (इंटरनेट चाहिए)',onlineNote:'इंटरनेट से सीधी आवाज़',ttsFailNet:'आवाज़ नहीं चल सकी: इस डिवाइस में उपयुक्त आवाज़ नहीं है और सीधी आवाज़ के लिए इंटरनेट चाहिए। कनेक्शन जाँचकर फिर दबाओ।'});
+Object.assign(UI.zh,{voiceOnline:'故事直达声音（需要网络）',onlineNote:'通过网络直达声音',ttsFailNet:'声音无法播放：此设备没有合适的声音，直达声音需要网络连接。请检查网络后重试。'});
+Object.assign(UI.ko,{voiceOnline:'이야기 직접 음성 (인터넷 필요)',onlineNote:'인터넷 직접 음성',ttsFailNet:'소리를 재생할 수 없어요: 이 기기에 알맞은 음성이 없고, 직접 음성은 인터넷 연결이 필요해요. 연결을 확인하고 다시 눌러 주세요.'});
 var SPEECH_LANGS = {ar:'ar-SA',en:'en-US',fr:'fr-FR',tr:'tr-TR',hi:'hi-IN',zh:'zh-CN',ko:'ko-KR'};
 var LANG_NAMES = {ar:'العربية',en:'English',fr:'Français',tr:'Türkçe',hi:'हिन्दी',zh:'中文',ko:'한국어'};
 var tts = {voices:[], utter:null, gen:0, preferred:{}, warned:{}, btn:null};
@@ -4527,9 +4534,9 @@ function voicesFor(code){
   });
 }
 function pickVoice(code){
-  var list = voicesFor(code); if(!list.length) return null;
   var pref = tts.preferred[code];
-  if(pref){ for(var i=0;i<list.length;i++) if(list[i].name === pref) return list[i]; }
+  if(pref){ for(var i=0;i<tts.voices.length;i++) if(tts.voices[i].name === pref) return tts.voices[i]; }
+  var list = voicesFor(code); if(!list.length) return null;
   var locale = (SPEECH_LANGS[code] || '').toLowerCase();
   var best = list[0], bestScore = -1;
   list.forEach(function(v){
@@ -4564,35 +4571,74 @@ function setSpeakingBtn(btn){
 function utter(text, code, rate, cb){
   cb = cb || {};
   if(typeof stopClip === 'function') stopClip();
-  if(!ttsSupported()){ showToast(ui().ttsUnsupported); if(cb.onerror) cb.onerror('unsupported'); return; }
+  if(typeof stopOnlineSimple === 'function') stopOnlineSimple();
+  function fail(err){
+    clearSpeakingBtn();
+    if(cb.onerror) cb.onerror(err || 'error'); else showToast(ui().ttsError);
+  }
+  if(!ttsSupported()){ fail('unsupported'); return; }
   var synth = window.speechSynthesis;
   var gen = ++tts.gen;
   var busy = false;
   try{ busy = synth.speaking || synth.pending; if(busy) synth.cancel(); }catch(e){}
   clearSpeakingBtn();
   if(cb.btn) setSpeakingBtn(cb.btn);
+  /* Distinct voices to try, best first: language voice (or the one the
+     reader picked), then the device default, then any voice. When the
+     device reports NO voices at all this list is empty and there is
+     nothing to fall back to inside the speech engine: report
+     'no-voices' quickly so the caller can switch to the direct
+     recorded voice in the same tap instead of speaking into silence. */
+  function plan(){
+    var list = [];
+    [pickVoice(code), defaultVoice(), tts.voices[0]].forEach(function(v){
+      if(v && list.indexOf(v) < 0) list.push(v);
+    });
+    return list;
+  }
   function attempt(stage, waited){
     if(gen !== tts.gen) return;
     loadVoices();
-    /* Wait briefly for the asynchronous voice list before giving up. */
-    if(!tts.voices.length && (waited || 0) < 6){
-      setTimeout(function(){ attempt(stage, (waited || 0) + 1); }, 350); return;
+    if(!tts.voices.length){
+      /* Voices often arrive asynchronously; wait briefly, then give up
+         honestly instead of queueing speech nobody will hear. */
+      if((waited || 0) < 3){
+        setTimeout(function(){ attempt(stage, (waited || 0) + 1); }, 300); return;
+      }
+      fail('no-voices'); return;
     }
-    warnNoVoice(code);
+    var voices = plan();
+    if(stage >= voices.length){ fail('not-started'); return; }
+    var voice = voices[stage];
     var msg = new SpeechSynthesisUtterance(text);
-    var voice = voiceForAttempt(code, stage);
-    if(voice){ msg.voice = voice; msg.lang = voice.lang; }
-    else msg.lang = SPEECH_LANGS[code] || code;
+    msg.voice = voice; msg.lang = voice.lang || SPEECH_LANGS[code] || code;
     msg.rate = rate || 0.9; msg.pitch = 1; msg.volume = 1;
     tts.utter = msg;
     var started = false, finished = false;
-    /* Chrome can silently pause long utterances; keep resuming. */
+    /* Chrome can silently pause long utterances; keep resuming, but only
+       once speech has really started. */
     var keepAlive = setInterval(function(){
       if(finished || gen !== tts.gen){ clearInterval(keepAlive); return; }
-      try{ if(synth.speaking) synth.resume(); }catch(e){}
+      try{ if(started && synth.speaking) synth.resume(); }catch(e){}
     }, 4000);
-    function done(){ finished = true; clearInterval(keepAlive); tts.utter = null; }
-    msg.onstart = function(){ started = true; if(cb.btn) setSpeakingBtn(cb.btn); if(cb.onstart) cb.onstart(); };
+    function done(){ finished = true; clearInterval(keepAlive); if(tts.utter === msg) tts.utter = null; }
+    function retryOrFail(err){
+      /* Kill any stuck/queued utterance first and wait a beat: speaking
+         again in the same tick as cancel() is swallowed by several
+         browsers, and a stuck utterance left in the queue silently
+         blocks every retry behind it. That was the old failure. */
+      done();
+      try{ synth.cancel(); }catch(e){}
+      if(stage + 1 < voices.length) setTimeout(function(){ attempt(stage + 1, 99); }, 90);
+      else fail(err);
+    }
+    function markStarted(){
+      if(started) return; started = true;
+      if(cb.btn) setSpeakingBtn(cb.btn);
+      if(cb.onstart) cb.onstart();
+    }
+    msg.onstart = markStarted;
+    msg.onboundary = markStarted;
     msg.onend = function(){
       if(gen !== tts.gen || finished) return;
       done(); clearSpeakingBtn();
@@ -4600,39 +4646,35 @@ function utter(text, code, rate, cb){
     };
     msg.onerror = function(ev){
       if(gen !== tts.gen || finished) return;
-      var err = ev && ev.error;
-      if(err === 'interrupted' || err === 'canceled'){ clearInterval(keepAlive); return; }
-      done();
-      /* Fall back: language voice -> default voice -> any voice,
-         before showing any failure message. */
-      if(!started && stage < 2 && tts.voices.length){ attempt(stage + 1, 99); return; }
-      clearSpeakingBtn();
-      if(cb.onerror) cb.onerror(err || 'error'); else showToast(ui().ttsError);
+      var err = (ev && ev.error) || 'error';
+      if(started){ done(); clearSpeakingBtn(); if(cb.onerror) cb.onerror(err); else showToast(ui().ttsError); return; }
+      retryOrFail(err);
     };
     try{ synth.resume(); }catch(e){}
     try{ synth.speak(msg); }
-    catch(e){ clearSpeakingBtn(); if(cb.onerror) cb.onerror('error'); else showToast(ui().ttsError); return; }
+    catch(e){ retryOrFail('error'); return; }
+    /* Watchdog: only onstart/onboundary prove speech began.
+       synth.speaking/pending can stay true forever on a stuck, silent
+       engine, so they are NOT accepted as proof any more. */
     setTimeout(function(){
       if(gen !== tts.gen || finished || started) return;
-      var active = false;
-      try{ active = synth.speaking || synth.pending; }catch(e){}
-      if(active){ started = true; if(cb.btn) setSpeakingBtn(cb.btn); return; }
-      done();
-      if(stage < 2 && tts.voices.length) attempt(stage + 1, 99);
-      else { clearSpeakingBtn(); if(cb.onerror) cb.onerror('not-started'); else showToast(ui().ttsError); }
-    }, 2000);
+      retryOrFail('not-started');
+    }, 1800);
   }
   if(busy) setTimeout(function(){ attempt(0, 0); }, 110);
   else attempt(0, 0);
 }
 function cancelSpeech(){
   tts.gen++; tts.utter = null; clearSpeakingBtn();
+  if(typeof stopOnlineSimple === 'function') stopOnlineSimple();
   if(ttsSupported()){ try{ window.speechSynthesis.cancel(); }catch(e){} }
 }
 function speakLang(text, code, opts){
   opts = opts || {};
   stopNarration();
-  utter(text, code || 'ar', opts.rate || 0.88, {btn:opts.btn, onend:opts.onend});
+  code = code || 'ar';
+  utter(text, code, opts.rate || 0.88, {btn:opts.btn, onend:opts.onend,
+    onerror:function(){ playOnlineText(text, code, opts.rate || 0.88, opts.btn, opts.onend); }});
 }
 function speakAr(text, opts){ speakLang(text, 'ar', opts); }
 function speakSequence(texts, code, rate, btn){
@@ -4640,8 +4682,9 @@ function speakSequence(texts, code, rate, btn){
   var i = 0;
   (function next(){
     if(i >= texts.length) return;
-    utter(texts[i++], code, rate || 0.85, {btn:btn, onend:next,
-      onerror:function(){ showToast(ui().ttsError); }});
+    var t = texts[i++];
+    utter(t, code, rate || 0.85, {btn:btn, onend:next,
+      onerror:function(){ playOnlineText(t, code, rate || 0.85, btn, next); }});
   })();
 }
 
@@ -4692,23 +4735,117 @@ function playClipSequence(keys, btn){
 /* story narration: title, then each paragraph, then the
    lesson and question, highlighting and scrolling to what is being read */
 var narration = {units:[], lang:'ar', idx:-1, chunkIdx:0, chunks:[],
-  playing:false, paused:false, speedIdx:1, speeds:[0.76, 0.92, 1.1]};
+  playing:false, paused:false, speedIdx:1, speeds:[0.76, 0.92, 1.1],
+  mode:'tts', preferOnline:false, ttsBroken:false, audio:null, gen:0,
+  unlocked:false, prefetch:null};
+/* Direct recorded voice, one MP3 per short chunk, played with a plain
+   Audio element. Used automatically in the same tap whenever the device
+   speech engine cannot be trusted for this story: no voices at all, no
+   voice for the story language, an unsupported engine, or speech that
+   errors / never starts. It needs an internet connection; that limit is
+   stated in the voice list, the player status and the failure message.
+   Chunks stay under ~170 characters, the per-request limit of the
+   service, and the next chunk is prefetched while one plays. */
+var ONLINE_TL = {ar:'ar',en:'en',fr:'fr',tr:'tr',hi:'hi',zh:'zh-CN',ko:'ko'};
+function onlineTtsUrl(text, code){
+  return 'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl='
+    + encodeURIComponent(ONLINE_TL[code] || code)
+    + '&q=' + encodeURIComponent(text);
+}
 function chunkText(text){
-  var parts = String(text).match(/[^.!؟?…\n]+[.!؟?…]*/g) || [text];
+  var parts = String(text).match(/[^.!؟?…。！？\n]+[.!؟?…。！？]*/g) || [text];
   var out = [];
   parts.forEach(function(p){
     p = p.trim(); if(!p) return;
-    while(p.length > 190){
-      var cut = p.lastIndexOf('،', 190);
-      if(cut < 60) cut = p.lastIndexOf(',', 190);
-      if(cut < 60) cut = p.lastIndexOf(' ', 190);
-      if(cut < 60) cut = 190;
+    while(p.length > 170){
+      var cut = -1;
+      ['،', ',', '؛', ';', ':', '：', '、', ' '].forEach(function(ch){
+        if(cut < 60) cut = p.lastIndexOf(ch, 170);
+      });
+      if(cut < 60) cut = 170;
       out.push(p.slice(0, cut + 1).trim());
       p = p.slice(cut + 1).trim();
     }
     if(p) out.push(p);
   });
   return out.length ? out : [text];
+}
+/* Simple online player for one-off speech (adhkar etc.) when the device
+   engine fails; story narration has its own player below so pause,
+   resume, speed and highlighting stay exact. */
+var onlineSimple = {audio:null, gen:0};
+function stopOnlineSimple(){
+  onlineSimple.gen++;
+  if(onlineSimple.audio){
+    onlineSimple.audio.onended = null; onlineSimple.audio.onerror = null;
+    try{ onlineSimple.audio.pause(); }catch(e){}
+  }
+}
+function playOnlineText(text, code, rate, btn, onend){
+  stopOnlineSimple();
+  var gen = onlineSimple.gen, chunks = chunkText(text), i = 0;
+  if(!onlineSimple.audio) onlineSimple.audio = new Audio();
+  var a = onlineSimple.audio;
+  if(btn) setSpeakingBtn(btn);
+  function failOnline(){
+    if(gen !== onlineSimple.gen) return;
+    clearSpeakingBtn(); showToast(ui().ttsFailNet || ui().ttsError);
+  }
+  (function next(){
+    if(gen !== onlineSimple.gen) return;
+    if(i >= chunks.length){ clearSpeakingBtn(); if(onend) onend(); return; }
+    a.onended = next;
+    a.onerror = failOnline;
+    a.src = onlineTtsUrl(chunks[i++], code);
+    a.playbackRate = (rate || 0.9) / 0.92;
+    try{ a.preservesPitch = true; }catch(e){}
+    var p; try{ p = a.play(); }catch(e){ failOnline(); return; }
+    if(p && p.catch) p.catch(function(err){
+      if(err && err.name === 'AbortError') return;
+      failOnline();
+    });
+  })();
+}
+function narrationAudio(){
+  if(!narration.audio){ narration.audio = new Audio(); narration.audio.preload = 'auto'; }
+  return narration.audio;
+}
+function clearNarrationAudio(){
+  if(!narration.audio) return;
+  var a = narration.audio;
+  a.onended = null; a.onerror = null;
+  try{ a.pause(); }catch(e){}
+  try{ a.removeAttribute('src'); a.load(); }catch(e){}
+}
+var SILENT_WAV = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+/* Unlock the narration Audio element inside the reader's tap, so that if
+   the speech engine turns out silent a moment later, the direct voice
+   can still start without another tap (mobile autoplay rules). */
+function unlockNarrationAudio(){
+  if(narration.unlocked) return;
+  var a = narrationAudio();
+  try{
+    a.src = SILENT_WAV;
+    var p = a.play();
+    var done = function(){
+      if(a.src.indexOf('data:') === 0){
+        try{ a.pause(); a.currentTime = 0; }catch(e){}
+        narration.unlocked = true;
+      }
+    };
+    if(p && p.then) p.then(done, done); else done();
+  }catch(e){}
+}
+function useOnlineVoice(){
+  loadVoices();
+  if(narration.preferOnline || narration.ttsBroken) return true;
+  if(!ttsSupported()) return true;
+  if(!tts.voices.length) return true;
+  /* A default voice in another language would mangle the story, so when
+     no voice matches the story language (and the reader has not picked
+     one explicitly) go straight to the direct voice in this same tap. */
+  if(!voicesFor(narration.lang).length && !tts.preferred[narration.lang]) return true;
+  return false;
 }
 function buildNarration(item, L){
   stopNarration();
@@ -4737,21 +4874,82 @@ function highlightUnit(){
     unit.el.scrollIntoView({behavior:reduce ? 'auto' : 'smooth', block:'center'});
   }
 }
+function audioRate(){ return narration.speeds[narration.speedIdx] / 0.92; }
+function narrationFail(){
+  narration.playing = false; narration.paused = false;
+  updatePlayer();
+  showToast(ui().ttsFailNet || ui().ttsError);
+}
+function advanceChunk(){
+  narration.chunkIdx++;
+  if(narration.chunkIdx < narration.chunks.length) speakChunk();
+  else nextUnit();
+}
+function prefetchNextChunk(){
+  var next = narration.chunks[narration.chunkIdx + 1];
+  if(next == null){
+    var unit = narration.units[narration.idx + 1];
+    if(unit) next = chunkText(unit.text)[0];
+  }
+  if(next == null) return;
+  try{
+    var pre = new Audio();
+    pre.preload = 'auto';
+    pre.src = onlineTtsUrl(next, narration.lang);
+    narration.prefetch = pre;
+  }catch(e){}
+}
+function playOnlineChunk(text, gen){
+  var a = narrationAudio();
+  a.onended = function(){
+    if(gen !== narration.gen || !narration.playing) return;
+    advanceChunk();
+  };
+  a.onerror = function(){
+    if(gen !== narration.gen || !narration.playing) return;
+    narrationFail();
+  };
+  a.src = onlineTtsUrl(text, narration.lang);
+  a.playbackRate = audioRate();
+  try{ a.preservesPitch = true; }catch(e){}
+  var p;
+  try{ p = a.play(); }
+  catch(e){ narrationFail(); return; }
+  if(p && p.catch) p.catch(function(err){
+    if(gen !== narration.gen) return;
+    if(err && err.name === 'AbortError') return;
+    narrationFail();
+  });
+  prefetchNextChunk();
+  updatePlayer();
+}
 function speakChunk(){
   var text = narration.chunks[narration.chunkIdx];
   if(text == null){ nextUnit(); return; }
-  utter(text, narration.lang, narration.speeds[narration.speedIdx], {
-    onend:function(){
-      if(!narration.playing) return;
-      narration.chunkIdx++;
-      if(narration.chunkIdx < narration.chunks.length) speakChunk();
-      else nextUnit();
-    },
-    onerror:function(){
-      narration.playing = false; narration.paused = false;
-      updatePlayer(); showToast(ui().ttsError);
-    }
-  });
+  var gen = ++narration.gen;
+  if(useOnlineVoice()){
+    narration.mode = 'audio';
+    playOnlineChunk(text, gen);
+  } else {
+    narration.mode = 'tts';
+    utter(text, narration.lang, narration.speeds[narration.speedIdx], {
+      onstart:function(){ if(gen === narration.gen) updatePlayer(); },
+      onend:function(){
+        if(gen !== narration.gen || !narration.playing) return;
+        advanceChunk();
+      },
+      onerror:function(){
+        /* The engine failed or stayed silent: switch to the direct
+           voice for this same chunk, and stay on it for the rest of
+           the session so no chunk is ever lost to silence again. */
+        if(gen !== narration.gen || !narration.playing) return;
+        narration.ttsBroken = true;
+        narration.mode = 'audio';
+        playOnlineChunk(text, gen);
+      }
+    });
+  }
+  updatePlayer();
 }
 function speakUnit(){
   var unit = narration.units[narration.idx];
@@ -4769,32 +4967,54 @@ function nextUnit(){
 }
 function finishNarration(){
   narration.playing = false; narration.paused = false; narration.idx = -1;
+  narration.gen++;
+  clearNarrationAudio();
   highlightUnit();
   updatePlayer(true);
 }
 function startNarration(from){
   if(!narration.units.length) return;
-  if(!ttsSupported()){ showToast(ui().ttsUnsupported); return; }
   loadVoices(); refreshVoiceSelect();
   narration.idx = Math.max(0, Math.min(from || 0, narration.units.length - 1));
   narration.playing = true; narration.paused = false;
+  /* Decide inside the tap: direct voice starts synchronously here;
+     device voice unlocks the Audio element as insurance. */
+  if(!useOnlineVoice()) unlockNarrationAudio();
   speakUnit();
 }
 function pauseNarration(){
   if(!narration.playing) return;
   narration.playing = false; narration.paused = true;
-  cancelSpeech();
+  if(narration.mode === 'audio' && narration.audio){
+    try{ narration.audio.pause(); }catch(e){} /* keeps its place */
+  } else {
+    narration.gen++;
+    cancelSpeech();
+  }
   updatePlayer();
 }
 function resumeNarration(){
   if(!narration.paused) return;
   narration.paused = false; narration.playing = true;
-  updatePlayer();
-  speakChunk();
+  var a = narration.audio;
+  if(narration.mode === 'audio' && a && a.getAttribute('src') && !a.ended){
+    a.playbackRate = audioRate();
+    var p;
+    try{ p = a.play(); }catch(e){ p = null; }
+    if(p && p.catch) p.catch(function(err){
+      if(err && err.name === 'AbortError') return;
+      if(narration.playing) speakChunk();
+    });
+    updatePlayer();
+  } else {
+    speakChunk();
+  }
 }
 function stopNarration(){
   narration.playing = false; narration.paused = false;
   narration.idx = -1; narration.chunkIdx = 0;
+  narration.gen++;
+  clearNarrationAudio();
   cancelSpeech();
   var old = document.querySelectorAll('#reader .narrating');
   for(var i=0;i<old.length;i++) old[i].classList.remove('narrating');
@@ -4807,6 +5027,8 @@ function jumpUnit(d){
   narration.idx = target;
   if(narration.playing) speakUnit();
   else {
+    narration.gen++;
+    clearNarrationAudio();
     narration.chunks = chunkText(narration.units[target].text);
     narration.chunkIdx = 0;
     narration.paused = true;
@@ -4833,22 +5055,26 @@ function updatePlayer(done){
   if(done) st.textContent = u.narrDone;
   else if((narration.playing || narration.paused) && narration.idx >= 0)
     st.textContent = u.paraOf
-      .replace('{a}', narration.idx + 1).replace('{b}', narration.units.length);
+      .replace('{a}', narration.idx + 1).replace('{b}', narration.units.length)
+      + (narration.mode === 'audio' && u.onlineNote ? ' · ' + u.onlineNote : '');
   else st.textContent = u.narrHint;
 }
 function refreshVoiceSelect(){
   var pick = document.getElementById('voicePick'); if(!pick) return;
   loadVoices();
-  var list = voicesFor(narration.lang);
-  /* If no voice matches the story language, offer every voice the
-     device actually has instead of an empty list. */
-  if(!list.length) list = tts.voices.slice();
+  /* Always a full list: automatic, the direct voice, then every device
+     voice with the story language first — never a lone default entry. */
+  var langVoices = voicesFor(narration.lang);
+  var others = tts.voices.filter(function(v){ return langVoices.indexOf(v) < 0; });
+  var list = langVoices.concat(others);
   var pref = tts.preferred[narration.lang] || '';
-  var html = '<option value=""' + (!pref ? ' selected' : '') + '>'
+  var html = '<option value=""' + (!pref && !narration.preferOnline ? ' selected' : '') + '>'
     + esc(ui().voiceAuto || 'Default voice') + '</option>';
+  html += '<option value="__online__"' + (narration.preferOnline ? ' selected' : '') + '>'
+    + esc(ui().voiceOnline || 'Direct story voice (needs internet)') + '</option>';
   html += list.map(function(v){
     return '<option value="' + esc(v.name) + '"'
-      + (pref && v.name === pref ? ' selected' : '') + '>'
+      + (pref && v.name === pref && !narration.preferOnline ? ' selected' : '') + '>'
       + esc((v.name || v.lang) + (v.lang ? ' (' + v.lang + ')' : '')) + '</option>';
   }).join('');
   document.getElementById('voiceSelect').innerHTML = html;
@@ -4865,15 +5091,23 @@ document.getElementById('nextPara').addEventListener('click', function(){ jumpUn
 document.getElementById('speedBtn').addEventListener('click', function(){
   narration.speedIdx = (narration.speedIdx + 1) % narration.speeds.length;
   updatePlayer();
-  if(narration.playing) speakChunk();
+  if(narration.playing && narration.mode === 'audio' && narration.audio)
+    narration.audio.playbackRate = audioRate(); /* live, no restart */
+  else if(narration.playing) speakChunk();
 });
 document.getElementById('voiceSelect').addEventListener('change', function(){
-  if(this.value) tts.preferred[narration.lang] = this.value;
-  else delete tts.preferred[narration.lang];
+  if(this.value === '__online__'){
+    narration.preferOnline = true;
+  } else {
+    narration.preferOnline = false;
+    if(this.value){ tts.preferred[narration.lang] = this.value; narration.ttsBroken = false; }
+    else delete tts.preferred[narration.lang];
+  }
   if(narration.playing) speakChunk();
+  else if(narration.paused){ narration.gen++; clearNarrationAudio(); }
 });
 document.addEventListener('visibilitychange', function(){
-  if(!document.hidden && narration.playing && ttsSupported()){
+  if(!document.hidden && narration.playing && narration.mode === 'tts' && ttsSupported()){
     try{ window.speechSynthesis.resume(); }catch(e){}
   }
 });
