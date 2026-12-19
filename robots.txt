@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://raljalees7-afk.github.io/ahmad-maryam-stories/sitemap.xml
