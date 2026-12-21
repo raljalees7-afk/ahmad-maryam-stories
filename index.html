@@ -216,6 +216,12 @@
   .tip .num{width:44px;height:44px;border-radius:14px;background:var(--sun-soft);color:var(--sun);display:grid;place-items:center;font-family:"Baloo Bhaijaan 2";font-weight:800;font-size:1.3rem;margin-bottom:12px}
   .tip h3{margin:0 0 6px;font-size:1.2rem}
   .tip p{color:var(--muted);margin:0}
+  .play-place{margin-top:20px;background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:24px}
+  .play-place h3{margin:0 0 6px;font-size:1.25rem}
+  .play-place p{color:var(--muted);margin:0 0 10px}
+  .play-place .play-note{font-weight:700;color:var(--ink)}
+  .play-place a.play-btn{display:inline-block;margin-top:6px;border-radius:14px;background:var(--teal);color:#fff;font-weight:700;padding:12px 22px;text-decoration:none}
+  .play-place a.play-btn:hover{background:var(--teal-deep)}
 
   footer{margin-top:56px;border-top:1px solid var(--line);padding:30px 0 44px;text-align:center;color:var(--muted)}
   footer .display{font-size:1.3rem;color:var(--ink);font-weight:800}
@@ -1192,6 +1198,13 @@
         <div class="tip"><div class="num">1</div><h3 data-i18n="tip1H"></h3><p data-i18n="tip1P"></p></div>
         <div class="tip"><div class="num">2</div><h3 data-i18n="tip2H"></h3><p data-i18n="tip2P"></p></div>
         <div class="tip"><div class="num">3</div><h3 data-i18n="tip3H"></h3><p data-i18n="tip3P"></p></div>
+      </div>
+      <div class="play-place">
+        <h3 data-i18n="playPlacesH">أماكن لعب للأطفال في الأردن</h3>
+        <p><strong>Pop and Play</strong> — <span data-i18n="playPlacesP">مكان لعب للأطفال.</span></p>
+        <p class="play-note" data-i18n="playPlacesNote">تنبيه: هذا المكان في الأردن فقط.</p>
+        <a class="play-btn" href="https://www.facebook.com/popandplayjo" target="_blank" rel="noopener noreferrer" data-i18n="playPlacesBtn">افتح صفحة Pop and Play</a>
+        <a class="play-btn" href="https://www.instagram.com/popandplayjo" target="_blank" rel="noopener noreferrer" data-i18n="playPlacesBtnIg">افتح إنستغرام Pop and Play</a>
       </div>
     </div>
   </section>
@@ -3870,6 +3883,11 @@ Object.assign(UI.ar,{voiceRecorded:'الصوت المسجل للقصة',recorded
 Object.assign(UI.en,{voiceRecorded:'Recorded story voice',recordedNote:'Recorded voice',storyAudioFail:'The recorded story voice could not play. Tap the button again.',noDeviceVoice:'This device has no suitable voice to read this text.',noStoryVoice:'Your browser cannot play the recorded voice, and this device has no suitable voice to read the story.'});Object.assign(UI.pt,{"voiceRecorded":"Voz gravada da história","recordedNote":"Voz gravada","storyAudioFail":"Não foi possível reproduzir a voz gravada da história. Toque no botão de novo.","noDeviceVoice":"Este aparelho não tem uma voz adequada para ler este texto.","noStoryVoice":"Seu navegador não consegue reproduzir a voz gravada, e este aparelho não tem uma voz adequada para ler a história."});
 Object.assign(UI.fr,{voiceRecorded:'Voix enregistrée de l’histoire',recordedNote:'Voix enregistrée',storyAudioFail:'La voix enregistrée n’a pas pu démarrer. Touche à nouveau le bouton.',noDeviceVoice:'Cet appareil n’a pas de voix adaptée pour lire ce texte.',noStoryVoice:'Ton navigateur ne peut pas lire la voix enregistrée et cet appareil n’a pas de voix adaptée pour lire l’histoire.'});
 Object.assign(UI.tr,{voiceRecorded:'Kaydedilmiş hikâye sesi',recordedNote:'Kaydedilmiş ses',storyAudioFail:'Kaydedilmiş hikâye sesi çalınamadı. Düğmeye tekrar dokun.',noDeviceVoice:'Bu cihazda bu metni okuyacak uygun ses yok.',noStoryVoice:'Tarayıcın kaydedilmiş sesi çalamıyor ve bu cihazda hikâyeyi okuyacak uygun ses yok.'});
+Object.assign(UI.ar,{playPlacesH:'أماكن لعب للأطفال في الأردن',playPlacesP:'مكان لعب للأطفال.',playPlacesNote:'تنبيه: هذا المكان في الأردن فقط.',playPlacesBtn:'افتح صفحة Pop and Play',playPlacesBtnIg:'افتح إنستغرام Pop and Play'});
+Object.assign(UI.en,{playPlacesH:'Children’s Play Places in Jordan',playPlacesP:'A play place for children.',playPlacesNote:'Please note: this place is in Jordan only.',playPlacesBtn:'Open the Pop and Play page',playPlacesBtnIg:'Open Pop and Play on Instagram'});
+Object.assign(UI.fr,{playPlacesH:'Lieux de jeux pour enfants en Jordanie',playPlacesP:'Un lieu de jeux pour enfants.',playPlacesNote:'Attention : ce lieu se trouve en Jordanie uniquement.',playPlacesBtn:'Ouvrir la page Pop and Play',playPlacesBtnIg:'Ouvrir Pop and Play sur Instagram'});
+Object.assign(UI.tr,{playPlacesH:'Ürdün’de Çocuk Oyun Alanları',playPlacesP:'Çocuklar için bir oyun alanı.',playPlacesNote:'Not: Bu yer yalnızca Ürdün’dedir.',playPlacesBtn:'Pop and Play sayfasını aç',playPlacesBtnIg:'Instagram’da Pop and Play’i aç'});
+Object.assign(UI.pt,{playPlacesH:'Locais de brincar para crianças na Jordânia',playPlacesP:'Um local de brincar para crianças.',playPlacesNote:'Atenção: este local fica somente na Jordânia.',playPlacesBtn:'Abrir a página do Pop and Play',playPlacesBtnIg:'Abrir o Pop and Play no Instagram'});
 
 
 
