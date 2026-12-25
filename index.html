@@ -257,12 +257,7 @@
   .credit-bar a:hover{color:var(--teal)}
   .reader .credit-bar{margin-top:26px}
 
-  function prophetStories(){ return STORIES.filter(function(s){ return s.cat==='prophets'; }); }
-function renderProphets(){
-  var grid = document.getElementById('prophetsGrid');
-  if(!grid) return;
-  grid.innerHTML = prophetStories().map(function(s){ return storyCard(s, STORIES.indexOf(s)); }).join('');
-}
+  
 
 /* reader */
   .reader{position:fixed;inset:0;z-index:80;background:var(--bg);display:none;flex-direction:column}
@@ -3116,6 +3111,12 @@ function renderFilters(el, cats, current, attr){
   el.innerHTML = cats.map(function(c){
     return '<button type="button" class="chip" '+attr+'="'+c.id+'" aria-pressed="'+(c.id===current)+'">'+esc(c.label)+'</button>';
   }).join('');
+}
+function prophetStories(){ return STORIES.filter(function(s){ return s.cat==='prophets'; }); }
+function renderProphets(){
+  var grid = document.getElementById('prophetsGrid');
+  if(!grid) return;
+  grid.innerHTML = prophetStories().map(function(s){ return storyCard(s, STORIES.indexOf(s)); }).join('');
 }
 function renderStories(){
   var u = ui();
