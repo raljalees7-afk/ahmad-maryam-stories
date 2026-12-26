@@ -9,7 +9,7 @@
    script parses so deep links (e.g. #worksheets) open their section
    directly with no flash of every section stacked in one long page. */
 (function(){
-  var VIEWS=['stories','prophets','adhkar','coloring','puzzle','learn','worksheets','story-creator','heroes','parents','about'];
+  var VIEWS=['stories','prophets','adhkar','coloring','puzzle','learn','games','worksheets','story-creator','heroes','parents','about'];
   function viewFromHash(){
     var h=(location.hash||'').slice(1);
     try{ h=decodeURIComponent(h); }catch(_){}
@@ -792,6 +792,7 @@
   html.routed[data-view="coloring"] #coloring,
   html.routed[data-view="puzzle"] #puzzle,
   html.routed[data-view="learn"] #learn,
+  html.routed[data-view="games"] #games,
   html.routed[data-view="worksheets"] #worksheets,
   html.routed[data-view="story-creator"] #story-creator,
   html.routed[data-view="heroes"] #heroes,
@@ -962,6 +963,8 @@
     <h2 id="homeSectionsH">اختر قسمًا</h2>
     <p class="home-sub" id="homeSectionsP">كل قسم يفتح لوحده في شاشة خاصة به، واضغط زر الرجوع للعودة إلى هنا.</p>
     <div class="home-grid">
+        <a class="home-card" href="#games" data-home-card="games"><span class="hc-ic hc-sun"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="6"/><path d="M7 10v4M5 12h4"/><circle cx="16" cy="10.5" r="1" fill="#fff"/><circle cx="18.5" cy="13.5" r="1" fill="#fff"/></svg></span><span class="hc-title" data-home-title>الألعاب</span><span class="hc-desc" data-home-desc>تعلّم تفاعلي وتلوين وتركيب: العب واجمع النجوم.</span><span class="hc-go"><span data-home-open>افتح القسم</span> <span class="go-arrow" aria-hidden="true">←</span></span></a>
+        <a class="home-card" href="https://facebook.com/61597903169689" target="_blank" rel="noopener noreferrer" data-home-card="facebook"><span class="hc-ic hc-sky"><svg width="30" height="30" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2-.1-2 0-3.4 1.2-3.4 3.5V11H8.5v3H11v7h2.5z"/></svg></span><span class="hc-title" data-home-title>صفحتنا على فيسبوك</span><span class="hc-desc" data-home-desc>تابع قصص أحمد ومريم على صفحتنا الرسمية.</span><span class="hc-go"><span data-home-open>افتح القسم</span> <span class="go-arrow" aria-hidden="true">←</span></span></a>
         <a class="home-card" href="#stories" data-home-card="stories"><span class="hc-ic hc-teal"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span><span class="hc-title" data-home-title>القصص</span><span class="hc-desc" data-home-desc>قصص قصيرة وطويلة مع الاستماع، للنهار والمدرسة وقبل النوم.</span><span class="hc-go"><span data-home-open>افتح القسم</span> <span class="go-arrow" aria-hidden="true">←</span></span></a>
         <a class="home-card" href="#prophets" data-home-card="prophets"><span class="hc-ic hc-violet"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/><path d="M17 4l.6 1.8L19.4 6.4l-1.8.6L17 8.8l-.6-1.8-1.8-.6 1.8-.6z"/></svg></span><span class="hc-title" data-home-title>قصص الأنبياء والصالحين</span><span class="hc-desc" data-home-desc>تيتا تحكي لأحمد ومريم قصص الأنبياء من القرآن والسنة.</span><span class="hc-go"><span data-home-open>افتح القسم</span> <span class="go-arrow" aria-hidden="true">←</span></span></a>
         <a class="home-card" href="#worksheets" data-home-card="worksheets"><span class="hc-ic hc-pink"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h4"/></svg></span><span class="hc-title" data-home-title>أوراق العمل</span><span class="hc-desc" data-home-desc>664 ورقة عمل للطباعة بخمس لغات، حسب عمر الطفل.</span><span class="hc-go"><span data-home-open>افتح القسم</span> <span class="go-arrow" aria-hidden="true">←</span></span></a>
@@ -1144,6 +1147,18 @@
             <button type="button" id="puzzleHint" data-i18n="hint">تلميح</button>
           </div>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="games">
+    <div class="wrap">
+      <div class="back-bar"><a class="back-btn" href="#top"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg><span data-back-home>الرجوع إلى الصفحة الأولى</span></a></div>
+      <div class="sec-head"><h2 id="gamesH">الألعاب</h2><p id="gamesP">اختر لعبة: تعلّم تفاعلي، أو تلوين، أو تركيب الصور.</p></div>
+      <div class="home-grid">
+        <a class="home-card" href="#learn" data-home-card="learn"><span class="hc-ic hc-sky"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2"/><path d="M12 4v16"/><path d="M8 20h8"/></svg></span><span class="hc-title" data-home-title>تدريب التعلّم</span><span class="hc-desc" data-home-desc>حروف وأرقام وأشكال: تتبّع وألعاب ونجوم، كالتطبيق.</span><span class="hc-go"><span data-home-open>افتح القسم</span> <span class="go-arrow" aria-hidden="true">←</span></span></a>
+        <a class="home-card" href="#coloring" data-home-card="coloring"><span class="hc-ic hc-sun"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="8" cy="9" r="1.4" fill="#fff"/><circle cx="15.5" cy="8" r="1.4" fill="#fff"/><circle cx="16" cy="14.5" r="1.4" fill="#fff"/><path d="M12 22c4 0 4-4 1.5-5.5"/></svg></span><span class="hc-title" data-home-title>التلوين</span><span class="hc-desc" data-home-desc>دفاتر تلوين بفرش وأقلام، للتلوين والطباعة.</span><span class="hc-go"><span data-home-open>افتح القسم</span> <span class="go-arrow" aria-hidden="true">←</span></span></a>
+        <a class="home-card" href="#puzzle" data-home-card="puzzle"><span class="hc-ic hc-violet"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6v4a2 2 0 1 0 4 0h2v14H9v-4a2 2 0 1 0 0-4H3V9h6z" transform="scale(.92) translate(1 1)"/></svg></span><span class="hc-title" data-home-title>لعبة التركيب</span><span class="hc-desc" data-home-desc>ركّب الصورة قطعة قطعة واجمع الفوز.</span><span class="hc-go"><span data-home-open>افتح القسم</span> <span class="go-arrow" aria-hidden="true">←</span></span></a>
       </div>
     </div>
   </section>
@@ -1419,7 +1434,7 @@ var STORIES = [
     "سأل أحمد: «هل سامحهم يا تيتا؟» قالت تيتا: «نعم، سامحهم وقال لهم كلامًا جميلًا، واجتمع بأبيه وأهله بعد فراق طويل».",
     "وقال يوسف عليه السلام كما أخبرنا الله في القرآن: ﴿إِنَّهُ مَن يَتَّقِ وَيَصْبِرْ فَإِنَّ اللَّهَ لَا يُضِيعُ أَجْرَ الْمُحْسِنِينَ﴾ [سورة يوسف: 90].",
     "فرح يعقوب عليه السلام بلقاء ابنه، وشكر الله الذي جمع شملهم بعد الصبر الطويل.",
-    "قالت مريم: «أنا أيضًا أسامح من يزعلني». ابتسمت تيتا وقالت: «هذا خلق الأنبياء يا حبيبتي».",
+    "قالت مريم: «أنا أيضًا أسامح من يزعجني». ابتسمت تيتا وقالت: «هذا خلق الأنبياء يا حبيبتي».",
     "وهكذا تعلّمنا من سيدنا يوسف عليه السلام أن الصبر والعفو يجعلان النهاية جميلة بإذن الله."
   ],
   lesson:"سيدنا يوسف عليه السلام صبر على الأذى وسامح إخوته عندما قدر عليهم، فمن صبر وعفا عن الناس أحبه الله وجعل عاقبته خيرًا.",
@@ -9398,8 +9413,8 @@ if(window.__pageReady) window.__pageReady();
    وحركته ظاهرين مع زر كبير لتشغيله بضغطة واحدة. */
 (function(){
   var TXT = {
-   ar:{back:'الرجوع إلى الصفحة الأولى',homeH:'اختر قسمًا',homeP:'كل قسم يفتح لوحده في شاشة خاصة به، واضغط زر الرجوع للعودة إلى هنا.',open:'افتح القسم',
-     cards:{stories:['القصص','قصص قصيرة وطويلة مع الاستماع، للنهار والمدرسة وقبل النوم.'],prophets:['قصص الأنبياء والصالحين','تيتا تحكي لأحمد ومريم قصص الأنبياء من القرآن والسنة.'],
+   ar:{back:'الرجوع إلى الصفحة الأولى',homeH:'اختر قسمًا',homeP:'كل قسم يفتح لوحده في شاشة خاصة به، واضغط زر الرجوع للعودة إلى هنا.',open:'افتح القسم',gamesH:'الألعاب',gamesP:'اختر لعبة: تعلّم تفاعلي، أو تلوين، أو تركيب الصور.',
+     cards:{games:['الألعاب','تعلّم تفاعلي وتلوين وتركيب: العب واجمع النجوم.'],facebook:['صفحتنا على فيسبوك','تابع قصص أحمد ومريم على صفحتنا الرسمية.'],stories:['القصص','قصص قصيرة وطويلة مع الاستماع، للنهار والمدرسة وقبل النوم.'],prophets:['قصص الأنبياء والصالحين','تيتا تحكي لأحمد ومريم قصص الأنبياء من القرآن والسنة.'],
        worksheets:['أوراق العمل','664 ورقة عمل للطباعة بخمس لغات، حسب عمر الطفل.'],
        learn:['تدريب التعلّم','حروف وأرقام وأشكال: تتبّع وألعاب ونجوم، كالتطبيق.'],
        coloring:['التلوين','دفاتر تلوين بفرش وأقلام، للتلوين والطباعة.'],
@@ -9409,8 +9424,8 @@ if(window.__pageReady) window.__pageReady();
        heroes:['أبطالنا','تعرّف على أحمد ومريم وبابا.'],
        parents:['للأهل','طقس ما قبل النوم ونصائح القراءة مع طفلك.'],
        about:['عن الموقع','رسالتنا وقيمنا ولغاتنا الخمس.']}},
-   en:{back:'Back to the home page',homeH:'Choose a section',homeP:'Each section opens on its own screen. Tap the back button to return here.',open:'Open section',
-     cards:{stories:['Stories','Short and long stories with listening, for daytime, school, and bedtime.'],prophets:['Stories of the Prophets','Teta tells Ahmad and Maryam the prophets’ stories from the Qur’an and Sunnah.'],
+   en:{back:'Back to the home page',homeH:'Choose a section',homeP:'Each section opens on its own screen. Tap the back button to return here.',open:'Open section',gamesH:'Games',gamesP:'Choose a game: interactive learning, coloring, or puzzles.',
+     cards:{games:['Games','Interactive learning, coloring and puzzles: play and collect stars.'],facebook:['Our Facebook Page','Follow Ahmad & Maryam Stories on our official page.'],stories:['Stories','Short and long stories with listening, for daytime, school, and bedtime.'],prophets:['Stories of the Prophets','Teta tells Ahmad and Maryam the prophets’ stories from the Qur’an and Sunnah.'],
        worksheets:['Worksheets','664 printable worksheets in five languages, by the child’s age.'],
        learn:['Learning Training','Letters, numbers, and shapes: tracing, games, and stars, like an app.'],
        coloring:['Coloring','Coloring books with brushes and pens, to color and print.'],
@@ -9419,9 +9434,9 @@ if(window.__pageReady) window.__pageReady();
        'story-creator':['Student Story','Make a story with the student’s photo and name, then print or download it.'],
        heroes:['Our Heroes','Meet Ahmad, Maryam, and Baba.'],
        parents:['For Parents','The bedtime ritual and tips for reading with your child.'],
-       about:['About the Site','Our mission, our values, and our five languages.']}},pt:{"back":"Voltar à página inicial","homeH":"Escolha uma seção","homeP":"Cada seção abre em sua própria tela. Toque no botão de voltar para retornar aqui.","open":"Abrir seção","cards":{"stories":["Histórias","Histórias curtas e longas para ouvir, para o dia, a escola e a hora de dormir."],"prophets":["Histórias dos Profetas","A Teta conta para Ahmad e Maryam as histórias dos profetas do Alcorão e da Sunnah."],"worksheets":["Folhas de Atividades","664 folhas de atividades para imprimir em cinco idiomas, de acordo com a idade da criança."],"learn":["Treino de Aprendizagem","Letras, números e formas: tracejar, jogos e estrelinhas, como num aplicativo."],"coloring":["Colorir","Livros para colorir com pincéis e canetas, para colorir e imprimir."],"puzzle":["Jogo de Quebra-Cabeça","Monte a imagem peça por peça e vença."],"adhkar":["Adhkar e Ruqyah","Adhkar da manhã e da noite e ruqyah para crianças."],"story-creator":["História do Aluno","Crie uma história com a foto e o nome do aluno e depois imprima ou baixe."],"heroes":["Nossos Heróis","Conheça Ahmad, Maryam e Baba."],"parents":["Para os Pais","O ritual da hora de dormir e dicas para ler com seu filho."],"about":["Sobre o Site","Nossa missão, nossos valores e nossos cinco idiomas."]}},
-   fr:{back:'Retour à la page d’accueil',homeH:'Choisis une rubrique',homeP:'Chaque rubrique s’ouvre sur son propre écran. Appuie sur le bouton retour pour revenir ici.',open:'Ouvrir la rubrique',
-     cards:{stories:['Histoires','Des histoires courtes et longues à écouter, pour la journée, l’école et le coucher.'],prophets:['Histoires des prophètes','Téta raconte à Ahmad et Maryam les histoires des prophètes du Coran et de la Sunna.'],
+       about:['About the Site','Our mission, our values, and our five languages.']}},pt:{"back":"Voltar à página inicial","homeH":"Escolha uma seção","homeP":"Cada seção abre em sua própria tela. Toque no botão de voltar para retornar aqui.","open":"Abrir seção","gamesH":"Jogos","gamesP":"Escolha um jogo: aprendizagem interativa, colorir ou quebra-cabeça.","cards":{"games":["Jogos","Aprendizagem interativa, colorir e quebra-cabeça: jogue e colete estrelinhas."],"facebook":["Nossa página no Facebook","Siga as histórias de Ahmad e Maryam na nossa página oficial."],"stories":["Histórias","Histórias curtas e longas para ouvir, para o dia, a escola e a hora de dormir."],"prophets":["Histórias dos Profetas","A Teta conta para Ahmad e Maryam as histórias dos profetas do Alcorão e da Sunnah."],"worksheets":["Folhas de Atividades","664 folhas de atividades para imprimir em cinco idiomas, de acordo com a idade da criança."],"learn":["Treino de Aprendizagem","Letras, números e formas: tracejar, jogos e estrelinhas, como num aplicativo."],"coloring":["Colorir","Livros para colorir com pincéis e canetas, para colorir e imprimir."],"puzzle":["Jogo de Quebra-Cabeça","Monte a imagem peça por peça e vença."],"adhkar":["Adhkar e Ruqyah","Adhkar da manhã e da noite e ruqyah para crianças."],"story-creator":["História do Aluno","Crie uma história com a foto e o nome do aluno e depois imprima ou baixe."],"heroes":["Nossos Heróis","Conheça Ahmad, Maryam e Baba."],"parents":["Para os Pais","O ritual da hora de dormir e dicas para ler com seu filho."],"about":["Sobre o Site","Nossa missão, nossos valores e nossos cinco idiomas."]}},
+   fr:{back:'Retour à la page d’accueil',homeH:'Choisis une rubrique',homeP:'Chaque rubrique s’ouvre sur son propre écran. Appuie sur le bouton retour pour revenir ici.',open:'Ouvrir la rubrique',gamesH:'Jeux',gamesP:'Choisis un jeu : apprentissage interactif, coloriage ou puzzle.',
+     cards:{games:['Jeux','Apprentissage interactif, coloriage et puzzle : joue et gagne des étoiles.'],facebook:['Notre page Facebook','Suis les histoires d\u2019Ahmad et Maryam sur notre page officielle.'],stories:['Histoires','Des histoires courtes et longues à écouter, pour la journée, l’école et le coucher.'],prophets:['Histoires des prophètes','Téta raconte à Ahmad et Maryam les histoires des prophètes du Coran et de la Sunna.'],
        worksheets:['Fiches d’exercices','664 fiches à imprimer en cinq langues, selon l’âge de l’enfant.'],
        learn:['Entraînement','Lettres, chiffres et formes : tracé, jeux et étoiles, comme une application.'],
        coloring:['Coloriage','Des livres de coloriage avec pinceaux et crayons, à colorier et à imprimer.'],
@@ -9431,8 +9446,8 @@ if(window.__pageReady) window.__pageReady();
        heroes:['Nos héros','Découvre Ahmad, Maryam et Baba.'],
        parents:['Pour les parents','Le rituel du coucher et des conseils pour lire avec ton enfant.'],
        about:['À propos du site','Notre mission, nos valeurs et nos cinq langues.']}},
-   tr:{back:'Ana sayfaya dön',homeH:'Bir bölüm seçin',homeP:'Her bölüm kendi ekranında açılır. Buraya dönmek için geri düğmesine basın.',open:'Bölümü aç',
-     cards:{stories:['Hikâyeler','Gündüz, okul ve uyku öncesi için dinlemeli kısa ve uzun hikâyeler.'],prophets:['Peygamber Hikâyeleri','Teta, Ahmad ve Meryem’e Kur’an ve sünnetten peygamber hikâyeleri anlatıyor.'],
+   tr:{back:'Ana sayfaya dön',homeH:'Bir bölüm seçin',homeP:'Her bölüm kendi ekranında açılır. Buraya dönmek için geri düğmesine basın.',open:'Bölümü aç',gamesH:'Oyunlar',gamesP:'Bir oyun seçin: etkileşimli öğrenme, boyama veya yapboz.',
+     cards:{games:['Oyunlar','Etkileşimli öğrenme, boyama ve yapboz: oynayın ve yıldız toplayın.'],facebook:['Facebook Sayfamız','Ahmad ve Meryem Hikâyeleri resmi sayfamızı takip edin.'],stories:['Hikâyeler','Gündüz, okul ve uyku öncesi için dinlemeli kısa ve uzun hikâyeler.'],prophets:['Peygamber Hikâyeleri','Teta, Ahmad ve Meryem’e Kur’an ve sünnetten peygamber hikâyeleri anlatıyor.'],
        worksheets:['Çalışma Kâğıtları','Çocuğun yaşına göre beş dilde 664 yazdırılabilir çalışma kâğıdı.'],
        learn:['Öğrenme Eğitimi','Harfler, sayılar ve şekiller: iz sürme, oyunlar ve yıldızlar, uygulama gibi.'],
        coloring:['Boyama','Fırça ve kalemlerle boyama kitapları; boyayın ve yazdırın.'],
@@ -9562,6 +9577,8 @@ if(window.__pageReady) window.__pageReady();
     for(var i=0;i<backs.length;i++) backs[i].textContent=u.back;
     var h=document.getElementById('homeSectionsH'); if(h) h.textContent=u.homeH;
     var p=document.getElementById('homeSectionsP'); if(p) p.textContent=u.homeP;
+    var gh=document.getElementById('gamesH'); if(gh&&u.gamesH) gh.textContent=u.gamesH;
+    var gp=document.getElementById('gamesP'); if(gp&&u.gamesP) gp.textContent=u.gamesP;
     var opens=document.querySelectorAll('[data-home-open]');
     for(var j=0;j<opens.length;j++) opens[j].textContent=u.open;
     var cards=document.querySelectorAll('[data-home-card]');
